@@ -88,6 +88,42 @@
       .dl-body li + li { margin-top: 0.35em; }
       .dl-body a { color: var(--color-black); text-underline-offset: 3px; }
       .dl-body img { max-width: 100%; height: auto; border-radius: 6px; }
+      .dl-body img.dl-zoomable { cursor: zoom-in; }
+      .dl-body img.dl-zoomable:focus-visible { outline: 2px solid var(--color-black); outline-offset: 3px; }
+
+      /* Share */
+      .dl-share { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+      .dl-share-label { font-size: 0.875rem; font-weight: 600; color: var(--color-gray-light); margin-bottom: 12px; }
+      .dl-share-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .dl-share-btn {
+        display: inline-block; font: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1;
+        color: var(--color-black); background: var(--color-bg); text-decoration: none; cursor: pointer;
+        padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 999px;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .dl-share-btn:hover { background: var(--color-bg-alt); border-color: var(--color-gray-light); }
+      .dl-share-btn:focus-visible { outline: 2px solid var(--color-black); outline-offset: 2px; }
+      .dl-share-status { min-height: 1.5em; margin-top: 12px; font-size: 0.875rem; color: var(--color-gray); }
+
+      /* Image preview (lightbox) */
+      .dl-lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, 0.92); }
+      .dl-lightbox[hidden] { display: none; }
+      .dl-lightbox-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 56px 64px; }
+      .dl-lightbox-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; background: #fff; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); cursor: default; }
+      .dl-lightbox-btn {
+        position: absolute; width: 44px; height: 44px; border: 0; border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14); color: #fff; font: inherit; font-size: 1.75rem; line-height: 1;
+        cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s ease;
+      }
+      .dl-lightbox-btn[hidden] { display: none; }
+      .dl-lightbox-btn:hover { background: rgba(255, 255, 255, 0.28); }
+      .dl-lightbox-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      .dl-lightbox-close { top: 12px; right: 12px; }
+      .dl-lightbox-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+      .dl-lightbox-next { right: 12px; top: 50%; transform: translateY(-50%); }
+      .dl-lightbox-counter { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: rgba(255, 255, 255, 0.8); font-size: 0.875rem; font-weight: 500; pointer-events: none; }
+      .dl-lightbox-counter[hidden] { display: none; }
+
       .dl-body blockquote { border-left: 3px solid var(--color-border); padding-left: 16px; }
       .dl-body pre { background: var(--color-bg-alt); border: 1px solid var(--color-border); border-radius: 6px; padding: 12px 16px; overflow-x: auto; }
       .dl-body code { font-size: 0.9em; }
@@ -118,6 +154,9 @@
         main { padding: 96px 0 48px; }
         .section-heading { font-size: 1.875rem; }
         .dl-post-title { font-size: 1.625rem; }
+        .dl-lightbox-stage { padding: 64px 12px; }
+        .dl-lightbox-prev { left: 6px; }
+        .dl-lightbox-next { right: 6px; }
       }
     </style>
   </head>
