@@ -7,13 +7,6 @@
             "title": "Pusing store memory dan context pada agent yang berbeda? 🤔",
             "date": "2026-11-27",
             "excerpt": "Gue pakai Claude Code dan OpenClaw sekaligus, tapi masalahnya memory dan context nya kepisah di masing-masing agent, jadinya gue nyari satu wadah aja buat nyimpen semuanya, biar gk bolak-balik ngulang"
-        },
-        {
-            "id": 11,
-            "slug": "2026-11-01-11",
-            "title": "Explore voice box",
-            "date": "2026-11-01",
-            "excerpt": "si voice coba dulu aja oke"
         }
     ]
 }
