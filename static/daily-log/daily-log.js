@@ -274,6 +274,115 @@
     })
   }
 
+  /*
+   * Share buttons. Networks with a web share URL are plain links. Instagram has
+   * none, so it copies the link and opens Instagram. Where the browser has the
+   * Web Share API (mostly phones), a "Share..." button opens the system sheet.
+   */
+  function shareLinks(url, title) {
+    var u = encodeURIComponent(url)
+    var t = encodeURIComponent(title)
+    var both = encodeURIComponent(title + " " + url)
+    return [
+      { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/?text=" + both },
+      { id: "threads", label: "Threads", href: "https://www.threads.net/intent/post?text=" + both },
+      { id: "x", label: "X", href: "https://twitter.com/intent/tweet?text=" + t + "&url=" + u },
+      { id: "facebook", label: "Facebook", href: "https://www.facebook.com/sharer/sharer.php?u=" + u },
+      { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/sharing/share-offsite/?url=" + u },
+      { id: "telegram", label: "Telegram", href: "https://t.me/share/url?url=" + u + "&text=" + t },
+    ]
+  }
+
+  function copyText(doc, value) {
+    var nav = doc.defaultView && doc.defaultView.navigator
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+      return nav.clipboard.writeText(value)
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = doc.createElement("textarea")
+      ta.value = value
+      ta.setAttribute("readonly", "")
+      ta.style.position = "fixed"
+      ta.style.opacity = "0"
+      doc.body.appendChild(ta)
+      ta.select()
+      var ok = false
+      try { ok = doc.execCommand("copy") } catch (e) { ok = false }
+      doc.body.removeChild(ta)
+      ok ? resolve() : reject(new Error("copy failed"))
+    })
+  }
+
+  function renderShare(doc, article, url, title) {
+    var win = doc.defaultView
+    var wrap = doc.createElement("div")
+    wrap.className = "dl-share"
+    wrap.appendChild(text(doc, "p", "dl-share-label", "Share this post"))
+
+    var row = doc.createElement("div")
+    row.className = "dl-share-row"
+    var status = text(doc, "p", "dl-share-status", "")
+    status.setAttribute("role", "status")
+
+    var statusTimer = null
+    function say(message) {
+      status.textContent = message
+      if (statusTimer) clearTimeout(statusTimer)
+      statusTimer = setTimeout(function () { status.textContent = "" }, 3000)
+    }
+
+    function pill(label) {
+      var b = doc.createElement("button")
+      b.type = "button"
+      b.className = "dl-share-btn"
+      b.textContent = label
+      return b
+    }
+
+    function copy(successMessage) {
+      return copyText(doc, url).then(
+        function () { say(successMessage) },
+        function () { say("Could not copy. Please copy the address bar link.") }
+      )
+    }
+
+    if (win && win.navigator && typeof win.navigator.share === "function") {
+      var native = pill("Share…")
+      native.addEventListener("click", function () {
+        // A cancelled sheet rejects with AbortError; nothing to report.
+        win.navigator.share({ title: title, url: url }).catch(function () {})
+      })
+      row.appendChild(native)
+    }
+
+    shareLinks(url, title).forEach(function (s) {
+      var a = doc.createElement("a")
+      a.className = "dl-share-btn"
+      a.setAttribute("href", s.href)
+      a.setAttribute("target", "_blank")
+      a.setAttribute("rel", "noopener noreferrer")
+      a.setAttribute("aria-label", "Share on " + s.label)
+      a.textContent = s.label
+      row.appendChild(a)
+    })
+
+    var insta = pill("Instagram")
+    insta.setAttribute("aria-label", "Copy link and open Instagram")
+    insta.addEventListener("click", function () {
+      copy("Link copied. Paste it in Instagram (story, bio or DM).")
+      if (win) win.open("https://www.instagram.com/", "_blank", "noopener,noreferrer")
+    })
+    row.appendChild(insta)
+
+    var copyBtn = pill("Copy link")
+    copyBtn.addEventListener("click", function () { copy("Link copied.") })
+    row.appendChild(copyBtn)
+
+    wrap.appendChild(row)
+    wrap.appendChild(status)
+    article.appendChild(wrap)
+  }
+
   // post: {id, title, date, html}
   function renderPost(doc, container, post) {
     if (!post || typeof post.html !== "string") {
@@ -291,6 +400,10 @@
     article.appendChild(body)
     container.appendChild(article)
     enableImagePreview(doc, body)
+    var loc = doc.location
+    if (loc && loc.href) {
+      renderShare(doc, article, loc.href.split("#")[0], titleText(post.title))
+    }
   }
 
   // no-cache: revalidate with the server, since GitHub Pages caches files for 10 minutes.
@@ -333,6 +446,7 @@
   var api = {
     MESSAGES: MESSAGES,
     isValidSlug: isValidSlug,
+    shareLinks: shareLinks,
     formatDate: formatDate,
     renderIndex: renderIndex,
     renderPost: renderPost,

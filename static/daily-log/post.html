@@ -91,6 +91,20 @@
       .dl-body img.dl-zoomable { cursor: zoom-in; }
       .dl-body img.dl-zoomable:focus-visible { outline: 2px solid var(--color-black); outline-offset: 3px; }
 
+      /* Share */
+      .dl-share { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+      .dl-share-label { font-size: 0.875rem; font-weight: 600; color: var(--color-gray-light); margin-bottom: 12px; }
+      .dl-share-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .dl-share-btn {
+        display: inline-block; font: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1;
+        color: var(--color-black); background: var(--color-bg); text-decoration: none; cursor: pointer;
+        padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 999px;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+      .dl-share-btn:hover { background: var(--color-bg-alt); border-color: var(--color-gray-light); }
+      .dl-share-btn:focus-visible { outline: 2px solid var(--color-black); outline-offset: 2px; }
+      .dl-share-status { min-height: 1.5em; margin-top: 12px; font-size: 0.875rem; color: var(--color-gray); }
+
       /* Image preview (lightbox) */
       .dl-lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, 0.92); }
       .dl-lightbox[hidden] { display: none; }
