@@ -112,6 +112,168 @@
     container.appendChild(list)
   }
 
+  /*
+   * Image preview (lightbox) for images inside a post body.
+   *
+   * One overlay is created lazily and reused. Images are discovered at click
+   * time, so it works with whatever the sanitized post HTML contains. Images
+   * that sit inside a link are left alone so the link keeps working.
+   */
+  var LIGHTBOX_SWIPE_PX = 50
+
+  function createLightbox(doc) {
+    var overlay = doc.createElement("div")
+    overlay.className = "dl-lightbox"
+    overlay.setAttribute("role", "dialog")
+    overlay.setAttribute("aria-modal", "true")
+    overlay.setAttribute("aria-label", "Image preview")
+    overlay.hidden = true
+
+    function button(className, label, glyph) {
+      var b = doc.createElement("button")
+      b.type = "button"
+      b.className = "dl-lightbox-btn " + className
+      b.setAttribute("aria-label", label)
+      b.textContent = glyph
+      return b
+    }
+
+    var stage = doc.createElement("div")
+    stage.className = "dl-lightbox-stage"
+    var img = doc.createElement("img")
+    img.className = "dl-lightbox-img"
+    img.alt = ""
+    stage.appendChild(img)
+
+    var closeBtn = button("dl-lightbox-close", "Close preview", "×")
+    var prevBtn = button("dl-lightbox-prev", "Previous image", "‹")
+    var nextBtn = button("dl-lightbox-next", "Next image", "›")
+    var counter = doc.createElement("div")
+    counter.className = "dl-lightbox-counter"
+    counter.setAttribute("aria-live", "polite")
+
+    overlay.appendChild(stage)
+    overlay.appendChild(closeBtn)
+    overlay.appendChild(prevBtn)
+    overlay.appendChild(nextBtn)
+    overlay.appendChild(counter)
+    doc.body.appendChild(overlay)
+
+    var images = []
+    var index = 0
+    var lastFocus = null
+    var touchX = null
+
+    function show(i) {
+      index = (i + images.length) % images.length
+      var source = images[index]
+      img.src = source.currentSrc || source.src
+      img.alt = source.alt || ""
+      var many = images.length > 1
+      prevBtn.hidden = !many
+      nextBtn.hidden = !many
+      counter.hidden = !many
+      counter.textContent = (index + 1) + " / " + images.length
+    }
+
+    function close() {
+      if (overlay.hidden) return
+      overlay.hidden = true
+      img.removeAttribute("src")
+      doc.removeEventListener("keydown", onKey, true)
+      doc.body.style.overflow = ""
+      if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus()
+      lastFocus = null
+    }
+
+    function onKey(e) {
+      if (e.key === "Escape") {
+        e.preventDefault()
+        close()
+      } else if (e.key === "ArrowLeft" && images.length > 1) {
+        e.preventDefault()
+        show(index - 1)
+      } else if (e.key === "ArrowRight" && images.length > 1) {
+        e.preventDefault()
+        show(index + 1)
+      } else if (e.key === "Tab") {
+        // Keep focus inside the dialog.
+        var focusable = [closeBtn, prevBtn, nextBtn].filter(function (b) {
+          return !b.hidden
+        })
+        var at = focusable.indexOf(doc.activeElement)
+        e.preventDefault()
+        var next = e.shiftKey ? at - 1 : at + 1
+        focusable[(next + focusable.length) % focusable.length].focus()
+      }
+    }
+
+    overlay.addEventListener("click", function (e) {
+      // Backdrop or the empty area around the image closes; the image itself does not.
+      if (e.target === overlay || e.target === stage) close()
+    })
+    closeBtn.addEventListener("click", close)
+    prevBtn.addEventListener("click", function () { show(index - 1) })
+    nextBtn.addEventListener("click", function () { show(index + 1) })
+    overlay.addEventListener("touchstart", function (e) {
+      touchX = e.touches.length === 1 ? e.touches[0].clientX : null
+    }, { passive: true })
+    overlay.addEventListener("touchend", function (e) {
+      if (touchX === null || images.length < 2) return
+      var dx = e.changedTouches[0].clientX - touchX
+      touchX = null
+      if (Math.abs(dx) >= LIGHTBOX_SWIPE_PX) show(index + (dx < 0 ? 1 : -1))
+    }, { passive: true })
+
+    return {
+      open: function (list, start) {
+        images = list
+        lastFocus = doc.activeElement
+        show(start)
+        overlay.hidden = false
+        doc.body.style.overflow = "hidden"
+        doc.addEventListener("keydown", onKey, true)
+        closeBtn.focus()
+      },
+      close: close,
+    }
+  }
+
+  function enableImagePreview(doc, body) {
+    if (typeof body.querySelectorAll !== "function") return
+    var lightbox = null
+
+    function previewable(img) {
+      return img && img.tagName === "IMG" && !(img.closest && img.closest("a"))
+    }
+
+    function open(img) {
+      var all = Array.prototype.filter.call(body.querySelectorAll("img"), previewable)
+      var at = all.indexOf(img)
+      if (at === -1) return
+      if (!lightbox) lightbox = createLightbox(doc)
+      lightbox.open(all, at)
+    }
+
+    Array.prototype.forEach.call(body.querySelectorAll("img"), function (img) {
+      if (!previewable(img)) return
+      img.classList.add("dl-zoomable")
+      img.setAttribute("tabindex", "0")
+      img.setAttribute("role", "button")
+      img.setAttribute("aria-label", (img.alt ? img.alt + ". " : "") + "Click to enlarge")
+    })
+
+    body.addEventListener("click", function (e) {
+      if (previewable(e.target)) open(e.target)
+    })
+    body.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && previewable(e.target)) {
+        e.preventDefault()
+        open(e.target)
+      }
+    })
+  }
+
   // post: {id, title, date, html}
   function renderPost(doc, container, post) {
     if (!post || typeof post.html !== "string") {
@@ -128,6 +290,7 @@
     body.innerHTML = post.html // already sanitized by Forme (allowlist)
     article.appendChild(body)
     container.appendChild(article)
+    enableImagePreview(doc, body)
   }
 
   // no-cache: revalidate with the server, since GitHub Pages caches files for 10 minutes.
