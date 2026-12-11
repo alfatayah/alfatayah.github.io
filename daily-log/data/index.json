@@ -1,6 +1,13 @@
 {
-    "updated_at": "2026-11-27T10:56:19+07:00",
+    "updated_at": "2026-12-11T14:14:55+07:00",
     "posts": [
+        {
+            "id": 26,
+            "slug": "2026-12-06-26",
+            "title": "Dari file airfoil NACA 0009 jadi ekor UAV 6 kg yang bisa dicetak di A1 mini, ternyata chord awalnya kegedean 🤔",
+            "date": "2026-12-06",
+            "excerpt": "Summary Sehabis urusan case Nusalabs, gue iseng minta Claude ngecek file airfoil n0009sm.dat (NACA 0009, 9% smoothed) terus bikin desain 3D-nya pakai Forma. Niatnya cuma bikin bentuk sayap doank, ujun"
+        },
         {
             "id": 19,
             "slug": "2026-11-27-19",
