@@ -1,6 +1,13 @@
 {
-    "updated_at": "2026-12-11T14:14:55+07:00",
+    "updated_at": "2026-12-13T21:45:32+07:00",
     "posts": [
+        {
+            "id": 25,
+            "slug": "2026-12-13-25",
+            "title": "Bikin case Nusalabs buat tablet 257 mm plus printer thermal XS-80",
+            "date": "2026-12-13",
+            "excerpt": "Jadi ceritanya gue lagi seneng-senengnya explore 3D printer, dari nge-print hal-hal yang receh sampai bikin custom wing pesawat UAV. Nah, pas gue posting di media sosial, ada salah satu temen gue reac"
+        },
         {
             "id": 26,
             "slug": "2026-12-06-26",
