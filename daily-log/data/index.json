@@ -1,6 +1,13 @@
 {
-    "updated_at": "2026-12-13T21:45:32+07:00",
+    "updated_at": "2026-12-17T21:40:47+07:00",
     "posts": [
+        {
+            "id": 32,
+            "slug": "2026-12-17-32",
+            "title": "Booting PC dari 3 menitan jadi 56 detik, Thanks to Claude🎉",
+            "date": "2026-12-17",
+            "excerpt": "Jadi ceritanya PC rumah gue (yang gue namain RUMAH) udah lama banget lelet, booting aja bisa sampe 3 menitan, itu pun pas udah masuk desktop masih kerasa berat wkwkwk. Hari ini akhirnya gue minta Clau"
+        },
         {
             "id": 25,
             "slug": "2026-12-13-25",
