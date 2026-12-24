@@ -116,6 +116,14 @@ const Artwork = () => (
   </g>
 )
 
+// Black on a white rim, so it reads on dark and light screenshots alike.
+const Outline = ({ d }) => (
+  <g className="hero-outline">
+    <path d={d} stroke="#ffffff" strokeWidth="7" />
+    <path d={d} stroke="#111111" strokeWidth="3" />
+  </g>
+)
+
 const VIEW_W = 480
 const VIEW_H = 330
 
@@ -298,9 +306,7 @@ const PuzzleProduct = () => {
                 </g>
               )
             })}
-            {target !== null && (
-              <path className="hero-slot-target" d={all[target].d} />
-            )}
+            {target !== null && <Outline d={all[target].d} />}
             {lifted !== null && (
               <g
                 className="hero-piece-focus"
@@ -309,7 +315,7 @@ const PuzzleProduct = () => {
                 <g clipPath={`url(#hero-piece-${lifted})`}>
                   <use href="#hero-product-art" />
                 </g>
-                <path d={all[lifted].d} />
+                <Outline d={all[lifted].d} />
               </g>
             )}
             {playing && hint && (
