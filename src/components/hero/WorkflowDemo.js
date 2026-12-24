@@ -314,9 +314,18 @@ const WorkflowDemo = ({ onRole }) => {
         visible = entry.isIntersecting
         if (visible) wake.current()
       },
-      { threshold: 0.25 }
+      { threshold: 0.1 }
     )
     seen.observe(box.current)
+
+    // Keep the page still while a node is dragged by finger. CSS touch-action
+    // is ignored on SVG groups, so cancel the scroll where it starts.
+    const canvas = box.current
+    const holdScroll = e => {
+      if (e.target.closest(".hero-flow-wide .hero-flow-node"))
+        e.preventDefault()
+    }
+    canvas.addEventListener("touchstart", holdScroll, { passive: false })
 
     still.current = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -327,6 +336,7 @@ const WorkflowDemo = ({ onRole }) => {
       redraw()
     } else {
       timer = setTimeout(() => {
+        if (!sim.auto) return // the visitor already took over
         sim.playing = true
         wake.current()
       }, 500)
@@ -336,6 +346,7 @@ const WorkflowDemo = ({ onRole }) => {
       clearTimeout(timer)
       cancelAnimationFrame(frame)
       seen.disconnect()
+      canvas.removeEventListener("touchstart", holdScroll)
       desktop.removeEventListener("change", onResize)
     }
   }, [sim])
@@ -354,7 +365,8 @@ const WorkflowDemo = ({ onRole }) => {
   }
   const drag = (i, label) => ({
     tabIndex: 0,
-    role: "button",
+    role: "group",
+    "aria-roledescription": "draggable node",
     "aria-label": label,
     onPointerDown: e => {
       if (e.button) return
@@ -378,7 +390,8 @@ const WorkflowDemo = ({ onRole }) => {
     onLostPointerCapture: release,
     onKeyDown: e => {
       const delta = ARROWS[e.key]
-      if (!delta) return
+      // leave browser shortcuts such as Alt+Left alone
+      if (!delta || e.altKey || e.ctrlKey || e.metaKey) return
       e.preventDefault()
       const [x, y] = sim.pos[i]
       act(() => move(sim, i, x + delta[0], y + delta[1], still.current))

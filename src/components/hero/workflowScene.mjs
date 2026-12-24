@@ -167,7 +167,8 @@ export const bubbles = sim => {
 
 // Replays the scene `name`. With reduced motion it lands on the last frame.
 export const start = (sim, name, still) => {
-  if (sim.t > ROW)
+  // with reduced motion a replay changes nothing, so it files nothing
+  if (sim.t > ROW && !(still && name === sim.name))
     sim.history = [FLOW[sim.name].out[1], ...sim.history].slice(0, 3)
   sim.name = name
   sim.t = still ? END : 0

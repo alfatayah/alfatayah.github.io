@@ -17,7 +17,7 @@
 }
 
 // Two columns from tablet up: copy left, workflow demo right. On phones
-// the demo stacks above the centred copy.
+// the demo stacks below the centred copy, so the heading comes first.
 .hero-grid {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -42,9 +42,8 @@
   justify-self: end;
 
   @include media("<tablet") {
-    order: -1;
     max-width: 360px;
-    margin: 0 auto 28px;
+    margin: 28px auto 0;
     justify-self: center;
   }
 }
