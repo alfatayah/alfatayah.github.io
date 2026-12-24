@@ -86,7 +86,11 @@ const Work = () => {
             viewport={{ once: true, margin: "-40px" }}
           >
             {data.projects.map((project, index) => (
-              <motion.div key={project.id} variants={cardItemVariants}>
+              <motion.div
+                key={project.id}
+                id={`project-${project.id}`}
+                variants={cardItemVariants}
+              >
                 <Card
                   id={project.id}
                   heading={project.title}

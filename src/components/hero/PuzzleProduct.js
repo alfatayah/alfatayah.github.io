@@ -1,5 +1,7 @@
-import React, { useRef } from "react"
-import { pieces } from "./puzzleGeometry.mjs"
+import React, { useEffect, useRef, useState } from "react"
+import data from "../../yourdata"
+import { LEVELS, isHome, pieces } from "./puzzleGeometry.mjs"
+import { formatTime } from "./puzzleGame.mjs"
 import usePointerTilt from "./usePointerTilt"
 import usePuzzleGame from "./usePuzzleGame"
 
@@ -8,7 +10,17 @@ import usePuzzleGame from "./usePuzzleGame"
 // own clipped copy, so the pieces can move independently. Entrance and
 // idle float are CSS keyframes (see hero-product.scss): they start at
 // first paint, need no hydration, and honour prefers-reduced-motion.
-const PIECES = pieces()
+//
+// "Play puzzle" swaps the artwork for a project screenshot (the same file the
+// Work card uses) and shuffles it; the rules live in puzzleGame.mjs.
+//
+// Project ids in playing order, easiest to tell apart first. Nusa POS and
+// Camventory are left out: too many of their pieces are plain white twins.
+const PUZZLES = [5, 2, 1, 6, 7, 3].map(id =>
+  data.projects.find(p => p.id === id)
+)
+
+const PIECES = { 12: pieces(LEVELS[12]), 24: pieces(LEVELS[24]) }
 
 const BAR_HEIGHTS = [36, 58, 46, 78, 64, 92, 54]
 
@@ -105,63 +117,169 @@ const Artwork = () => (
 )
 
 const VIEW_W = 480
+const VIEW_H = 330
+
+const Screenshot = ({ src }) => (
+  <g id="hero-product-art">
+    <clipPath id="hero-window-clip">
+      <rect width={VIEW_W} height={VIEW_H} rx="14" />
+    </clipPath>
+    <g clipPath="url(#hero-window-clip)">
+      <rect width={VIEW_W} height={VIEW_H} fill="#ffffff" />
+      <image
+        href={src}
+        width={VIEW_W}
+        height={VIEW_H}
+        preserveAspectRatio="xMidYMid slice"
+      />
+    </g>
+  </g>
+)
+
+// Spoken with each piece, so the board can be solved without seeing it.
+const directions = ({ x, y }) =>
+  [x > 0 ? "left" : x < 0 ? "right" : "", y > 0 ? "up" : y < 0 ? "down" : ""]
+    .filter(Boolean)
+    .join(" and ")
+
+const resultText = (title, { time, moves, record }) =>
+  time === null
+    ? title
+    : [
+        title,
+        formatTime(time),
+        `${moves} moves`,
+        record &&
+          (record.isNew ? "New best" : `Best ${formatTime(record.best)}`),
+      ]
+        .filter(Boolean)
+        .join(" · ")
+
+const viewProject = id => {
+  const card = document.getElementById(`project-${id}`)
+  card.scrollIntoView({ block: "center" })
+  card.querySelector("[role=button]")?.focus({ preventScroll: true })
+}
 
 const PuzzleProduct = () => {
   const tiltRef = useRef(null)
   const svgRef = useRef(null)
-  const game = usePuzzleGame(svgRef, PIECES.length, VIEW_W)
-  const playing = game.mode === "playing"
+  const mainButtonRef = useRef(null)
+  const refocus = useRef(false)
+  const [round, setRound] = useState(-1)
+  const [hint, setHint] = useState(false)
+  const [focused, setFocused] = useState(null)
+  const game = usePuzzleGame(svgRef, VIEW_W)
+  const { mode, level, offsets, placed, loose, active } = game
+  const playing = mode === "playing"
+  const solved = mode === "solved"
   usePointerTilt(tiltRef, { disabled: playing })
 
-  // Dragged piece is rendered last so it paints above its neighbours.
-  const ordered =
-    game.active === null
-      ? PIECES
-      : [...PIECES.filter(p => p.index !== game.active), PIECES[game.active]]
+  const all = PIECES[level]
+  const project = PUZZLES[round % PUZZLES.length]
+
+  const play = (nextLevel, nextRound) => {
+    setRound(nextRound)
+    setHint(false)
+    setFocused(null)
+    refocus.current = false
+    game.play(nextLevel)
+  }
+
+  // A piece that locks by keyboard stops being focusable: hand the focus to
+  // the next loose piece, or to the main button once the puzzle is done.
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    const next = svgRef.current.querySelector(".hero-piece[tabindex]")
+    ;(next || mainButtonRef.current).focus()
+  }, [placed.length])
+
+  const onKeyDown = index => {
+    const handle = game.onKeyDown(index)
+    return e => {
+      refocus.current = e.key.startsWith("Arrow")
+      handle(e)
+    }
+  }
 
   const productClass = [
     "hero-product",
     playing && "is-playing",
-    game.mode === "solved" && "is-solved",
+    solved && "is-solved",
+    solved && game.time !== null && "is-won",
   ]
     .filter(Boolean)
     .join(" ")
 
+  const status = playing
+    ? `${placed.length} of ${all.length} placed`
+    : solved
+    ? resultText(project.title, game)
+    : ""
+
+  // Drawn above every piece: the slot a dragged piece is about to lock into,
+  // and a copy of the focused piece, which may be buried under others.
+  const target = active !== null && isHome(offsets[active]) ? active : null
+  const lifted = playing && loose.includes(focused) ? focused : null
+
   return (
     <div className="hero-product-wrap">
       <div className={productClass} ref={tiltRef}>
-        <div className="hero-product-float" aria-hidden="true">
+        <div className="hero-product-float" aria-hidden={!playing}>
           <svg
             ref={svgRef}
             className="hero-product-svg"
-            viewBox={`0 0 ${VIEW_W} 330`}
+            viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
             focusable="false"
+            {...(playing && {
+              role: "application",
+              "aria-label":
+                "Jigsaw puzzle. Tab to a piece and move it with the arrow keys. Hold Shift for bigger steps.",
+            })}
           >
             <defs>
-              <Artwork />
-              {PIECES.map(p => (
+              {project ? <Screenshot src={project.imageSrc} /> : <Artwork />}
+              {all.map(p => (
                 <clipPath key={p.index} id={`hero-piece-${p.index}`}>
                   <path d={p.d} />
                 </clipPath>
               ))}
             </defs>
-            {ordered.map(p => {
-              const offset = game.offsets ? game.offsets[p.index] : null
-              const locked = game.locked ? game.locked[p.index] : false
+            {playing && (
+              <g className="hero-slots">
+                {all.map(p => (
+                  <path key={p.index} d={p.d} />
+                ))}
+              </g>
+            )}
+            {[...placed, ...loose].map(index => {
+              const p = all[index]
+              const movable = playing && loose.includes(index)
               const cls = [
                 "hero-piece",
-                locked && "is-locked",
-                game.active === p.index && "is-dragging",
+                playing && !movable && "is-locked",
+                active === index && "is-dragging",
               ]
                 .filter(Boolean)
                 .join(" ")
               return (
                 <g
-                  key={p.index}
+                  key={`${level}-${index}`}
                   className={cls}
-                  onPointerDown={
-                    playing ? game.onPointerDown(p.index) : undefined
-                  }
+                  {...(movable && {
+                    tabIndex: 0,
+                    role: "button",
+                    "aria-label": `Piece ${index + 1} of ${
+                      all.length
+                    }, belongs further ${directions(offsets[index])}`,
+                    onPointerDown: game.onPointerDown(index),
+                    onKeyDown: onKeyDown(index),
+                    onFocus: e =>
+                      e.currentTarget.matches(":focus-visible") &&
+                      setFocused(index),
+                    onBlur: () => setFocused(null),
+                  })}
                   style={{
                     "--dx": `${p.dx}px`,
                     "--dy": `${p.dy}px`,
@@ -169,31 +287,88 @@ const PuzzleProduct = () => {
                     "--ox": `${p.ox}px`,
                     "--oy": `${p.oy}px`,
                     "--delay": `${p.delay}s`,
-                    "--x": offset ? `${offset.x}px` : "0px",
-                    "--y": offset ? `${offset.y}px` : "0px",
+                    "--x": `${offsets[index].x}px`,
+                    "--y": `${offsets[index].y}px`,
                   }}
                 >
-                  <g clipPath={`url(#hero-piece-${p.index})`}>
+                  <g clipPath={`url(#hero-piece-${index})`}>
                     <use href="#hero-product-art" />
                   </g>
                   <path className="hero-piece-seam" d={p.d} />
                 </g>
               )
             })}
+            {target !== null && (
+              <path className="hero-slot-target" d={all[target].d} />
+            )}
+            {lifted !== null && (
+              <g
+                className="hero-piece-focus"
+                transform={`translate(${offsets[lifted].x} ${offsets[lifted].y})`}
+              >
+                <g clipPath={`url(#hero-piece-${lifted})`}>
+                  <use href="#hero-product-art" />
+                </g>
+                <path d={all[lifted].d} />
+              </g>
+            )}
+            {playing && hint && (
+              <use className="hero-hint" href="#hero-product-art" />
+            )}
           </svg>
         </div>
       </div>
       <div className="hero-product-controls">
+        <span className="hero-product-status" aria-live="polite">
+          {status}
+        </span>
+        {playing && (
+          <>
+            <button
+              type="button"
+              className="hero-product-btn"
+              aria-pressed={hint}
+              onClick={() => setHint(!hint)}
+            >
+              Hint
+            </button>
+            <span
+              className="hero-product-levels"
+              role="group"
+              aria-label="Number of pieces"
+            >
+              {[12, 24].map(n => (
+                <button
+                  key={n}
+                  type="button"
+                  className="hero-product-btn"
+                  aria-pressed={level === n}
+                  onClick={() => play(n, round)}
+                >
+                  {n}
+                </button>
+              ))}
+            </span>
+          </>
+        )}
+        {solved && (
+          <button
+            type="button"
+            className="hero-product-btn"
+            onClick={() => viewProject(project.id)}
+          >
+            View project
+          </button>
+        )}
         <button
+          ref={mainButtonRef}
+          key="main"
           type="button"
           className="hero-product-btn"
-          onClick={playing ? game.solve : game.shuffle}
+          onClick={playing ? game.solve : () => play(level, round + 1)}
         >
-          {playing ? "Solve for me" : "Shuffle puzzle"}
+          {playing ? "Solve for me" : solved ? "Next puzzle" : "Play puzzle"}
         </button>
-        <span className="hero-product-status" aria-live="polite">
-          {playing ? `${game.placed} of ${PIECES.length} placed` : ""}
-        </span>
       </div>
     </div>
   )

@@ -35,7 +35,7 @@
   stroke-width: 1;
 }
 
-// --- Interactive mode (after "Shuffle puzzle") -----------------------------
+// --- Interactive mode (after "Play puzzle") --------------------------------
 // Pieces are positioned from state via --x/--y; the entrance keyframe and the
 // idle float are off so the board holds still while the visitor drags.
 .hero-product.is-playing,
@@ -56,12 +56,26 @@
     touch-action: none; // finger drags move pieces, not the page
   }
 
+  // Loose pieces are drawn a little smaller, so the slots show between them
+  // and picking one up reads as lifting it.
   .hero-piece {
     cursor: grab;
+    outline: none; // focus is drawn by .hero-piece-focus, above all pieces
+    transform: translate(var(--x), var(--y)) scale(0.84);
+  }
+
+  .hero-piece-seam {
+    stroke: #888888;
   }
 
   .hero-piece.is-locked {
     cursor: default;
+    transform: none;
+
+    .hero-piece-seam {
+      stroke: #e5e5e5;
+      animation: hero-seam-flash 0.7s ease-out;
+    }
   }
 
   .hero-piece.is-dragging {
@@ -75,9 +89,42 @@
   }
 }
 
-// Completed by hand: seams flash dark once, then settle.
+.hero-slots path {
+  fill: #fafafa;
+  stroke: #d9d9d9;
+}
+
+.hero-slot-target,
+.hero-piece-focus path {
+  fill: none;
+  stroke: #111111;
+  stroke-width: 3;
+}
+
+.hero-slot-target,
+.hero-piece-focus,
+.hero-hint {
+  pointer-events: none;
+}
+
+.hero-hint {
+  opacity: 0.6;
+}
+
 .hero-product.is-solved .hero-piece-seam {
   animation: hero-seam-flash 0.7s ease-out;
+}
+
+// Completed by hand: a wave runs from the centre to the edges.
+.hero-product.is-won .hero-piece {
+  animation: hero-win 0.6s ease-in-out;
+  animation-delay: var(--delay);
+}
+
+@keyframes hero-win {
+  50% {
+    transform: translateY(-14px) scale(1.06);
+  }
 }
 
 @keyframes hero-seam-flash {
@@ -91,6 +138,7 @@
 
 .hero-product-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-top: 16px;
@@ -117,12 +165,37 @@
     border-color: var(--color-black);
     color: var(--color-black);
   }
+
+  &[aria-pressed="true"] {
+    background: var(--color-black);
+    border-color: var(--color-black);
+    color: var(--color-white);
+  }
+}
+
+.hero-product.is-solved + .hero-product-controls .hero-product-status {
+  color: var(--color-black);
+  font-weight: 600;
+}
+
+.hero-product-levels {
+  display: inline-flex;
+  gap: 4px;
 }
 
 .hero-product-status {
   font-size: 0.8125rem;
   color: var(--color-gray-light);
   min-height: 1em;
+
+  &:not(:empty) {
+    flex-basis: 100%;
+    text-align: right;
+
+    @include media("<tablet") {
+      text-align: center;
+    }
+  }
 }
 
 @keyframes hero-piece-in {
@@ -149,7 +222,9 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-piece,
   .hero-product-float,
-  .hero-product.is-solved .hero-piece-seam {
+  .hero-product.is-playing .hero-piece.is-locked .hero-piece-seam,
+  .hero-product.is-solved .hero-piece-seam,
+  .hero-product.is-won .hero-piece {
     animation: none;
   }
 
