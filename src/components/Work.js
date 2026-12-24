@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence, MotionConfig } from "framer-motion"
 import Card, { MORPH } from "./atoms/Card"
 import data from "../yourdata"
@@ -42,20 +42,41 @@ const MODAL_ONLY = {
 const Work = () => {
   const [selectedProject, setSelectedProject] = useState(null)
 
-  // Disable body scroll when modal is open and handle Escape key
+  const dialog = useRef(null)
+  const opener = useRef(null)
+
+  const open = project => {
+    opener.current = document.activeElement
+    setSelectedProject(project)
+  }
+
+  // While the modal is open: lock the page, keep Tab inside, close on Escape,
+  // and hand focus back to the card afterwards.
   useEffect(() => {
+    if (!selectedProject) return
     const handleKeyDown = e => {
       if (e.key === "Escape") setSelectedProject(null)
+      if (e.key !== "Tab") return
+      const items = [...dialog.current.querySelectorAll("button, a[href]")]
+      const [first, last] = [items[0], items[items.length - 1]]
+      const leaving = document.activeElement === (e.shiftKey ? first : last)
+      if (leaving || !dialog.current.contains(document.activeElement)) {
+        e.preventDefault()
+        const next = e.shiftKey ? last : first
+        next.focus()
+      }
     }
-    if (selectedProject) {
-      document.body.style.overflow = "hidden"
-      window.addEventListener("keydown", handleKeyDown)
-    } else {
-      document.body.style.overflow = "auto"
-    }
+    // <html>, not <body>: html sets overflow-x, so body's overflow never
+    // reaches the viewport. The stable gutter keeps the card grid from moving.
+    const root = document.documentElement
+    root.style.overflow = "hidden"
+    root.style.scrollbarGutter = "stable"
+    window.addEventListener("keydown", handleKeyDown)
     return () => {
-      document.body.style.overflow = "auto"
+      root.style.overflow = ""
+      root.style.scrollbarGutter = ""
       window.removeEventListener("keydown", handleKeyDown)
+      opener.current?.focus({ preventScroll: true })
     }
   }, [selectedProject])
 
@@ -86,11 +107,7 @@ const Work = () => {
             viewport={{ once: true, margin: "-40px" }}
           >
             {data.projects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                id={`project-${project.id}`}
-                variants={cardItemVariants}
-              >
+              <motion.div key={project.id} variants={cardItemVariants}>
                 <Card
                   id={project.id}
                   heading={project.title}
@@ -101,7 +118,7 @@ const Work = () => {
                   lazy={index >= 3}
                   tags={project.tags}
                   projectLink={project.url}
-                  onSelect={() => setSelectedProject(project)}
+                  onSelect={() => open(project)}
                 />
               </motion.div>
             ))}
@@ -123,6 +140,10 @@ const Work = () => {
             >
               <motion.div
                 className="project-modal-content"
+                ref={dialog}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="project-modal-title"
                 layoutId={`project-${selectedProject.id}`}
                 style={{ borderRadius: 24 }}
                 transition={{ layout: MORPH }}
@@ -133,6 +154,7 @@ const Work = () => {
                   className="project-modal-close"
                   onClick={() => setSelectedProject(null)}
                   aria-label="Close modal"
+                  autoFocus
                 >
                   ✕
                 </motion.button>
@@ -154,6 +176,7 @@ const Work = () => {
                   </motion.span>
                   <motion.h3
                     className="project-modal-title"
+                    id="project-modal-title"
                     layoutId={`project-title-${selectedProject.id}`}
                     transition={{ layout: MORPH }}
                   >

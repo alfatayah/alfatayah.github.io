@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useState } from "react"
 import { motion } from "framer-motion"
 
 // Shared by the card and the modal it morphs into (matching layoutIds), so
@@ -18,6 +18,9 @@ const Card = ({
   projectLink,
   onSelect,
 }) => {
+  // On its way back from the modal the card crosses its neighbours.
+  const [morphing, setMorphing] = useState(false)
+
   const cardContent = (
     <motion.div
       className="project-card"
@@ -30,7 +33,14 @@ const Card = ({
         layout: MORPH,
       }}
       onClick={onSelect}
-      style={{ cursor: onSelect ? "pointer" : "default", borderRadius: 16 }}
+      style={{
+        cursor: onSelect ? "pointer" : "default",
+        borderRadius: 16,
+        position: "relative",
+        zIndex: morphing ? 1 : 0,
+      }}
+      onLayoutAnimationStart={() => setMorphing(true)}
+      onLayoutAnimationComplete={() => setMorphing(false)}
     >
       <div className="card-image-container">
         <motion.img

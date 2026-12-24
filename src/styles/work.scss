@@ -93,7 +93,12 @@
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overscroll-behavior: contain;
+
+  // scroll rather than squash when the panel is taller than the screen
+  > * {
+    flex-shrink: 0;
+  }
 
   .project-modal-close {
     position: absolute;
@@ -137,7 +142,8 @@
     .project-modal-image {
       display: block;
       max-width: 100%;
-      max-height: 412px;
+      // leaves room for the text below, so the panel fits without scrolling
+      max-height: max(140px, min(412px, calc(90vh - 340px)));
       width: auto;
       height: auto;
       object-fit: contain;
@@ -219,6 +225,23 @@
     }
   }
 }
+// Phones held sideways: a smaller picture and tighter padding
+@media (max-height: 500px) {
+  .project-modal-content {
+    .project-modal-image-wrap {
+      padding: 12px;
+
+      .project-modal-image {
+        max-height: 35vh;
+      }
+    }
+
+    .project-modal-details {
+      padding: 20px 24px;
+    }
+  }
+}
+
 // Technology tags in the preview modal
 .project-modal-tags {
   display: flex;
