@@ -1,7 +1,7 @@
 # Hero Puzzle Jadi Game yang Layak Dimainkan: Plan
 
 - **Tanggal:** 2026-12-24
-- **Status:** Disetujui 2026-12-24. Tugas 1–5 selesai; Tugas 6 selesai, menunggu persetujuan deploy.
+- **Status:** Disetujui 2026-12-24. Tugas 1–5 selesai; Tugas 6 selesai, sudah di-deploy.
 - **Lanjutan dari:** `2026-11-08-hero-puzzle-product.md`
 
 **Tujuan:** pengunjung punya alasan untuk memainkan puzzle sampai selesai, lalu mengulanginya. Setiap puzzle yang selesai memperkenalkan satu project.
@@ -91,7 +91,7 @@ Selama bermain tersedia: **Hint** (gambar utuh tampak samar), pilihan **12 / 24*
 - [x] Tes di build produksi: selesaikan 12 dan 24 keping dengan mouse, sentuhan (390 px), dan keyboard; ulangi dengan reduced motion.
 - [x] Seret keping pada 24 keping dengan CPU diperlambat 4×. Kalau tersendat, posisi keping ditulis langsung ke elemen, bukan lewat state React.
 - [x] Lighthouse mobile 3 kali, dibandingkan dengan build sekarang: LCP tidak naik di luar variasi antar-run, CLS ≤ 0,01.
-- [ ] Commit per tugas. Push dan deploy setelah disetujui.
+- [x] Commit per tugas. Push dan deploy setelah disetujui.
 
 ## 5. Yang sengaja tidak dikerjakan
 
