@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import Card from "./atoms/Card"
+import { motion, AnimatePresence, MotionConfig } from "framer-motion"
+import Card, { MORPH } from "./atoms/Card"
 import data from "../yourdata"
 
 const gridVariants = {
@@ -20,6 +20,23 @@ const cardItemVariants = {
     y: 0,
     transition: { duration: 0.5, ease: "easeOut" },
   },
+}
+
+const BACKDROP_CLEAR = {
+  backgroundColor: "rgba(10, 10, 12, 0)",
+  backdropFilter: "blur(0px)",
+}
+const BACKDROP_DIM = {
+  backgroundColor: "rgba(10, 10, 12, 0.75)",
+  backdropFilter: "blur(12px)",
+}
+
+// For what exists only in the modal: it would look squashed while the panel
+// is still scaling, so it fades in once the panel lands and leaves first.
+const MODAL_ONLY = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { delay: 0.2, duration: 0.25 } },
+  exit: { opacity: 0, transition: { duration: 0.08 } },
 }
 
 const Work = () => {
@@ -43,118 +60,129 @@ const Work = () => {
   }, [selectedProject])
 
   return (
-    <section className="section work-section" id="work">
-      <div className="container">
-        <motion.div
-          className="work-header"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          <span className="work-label">Selected Projects</span>
-          <h2 className="section-heading work-title">Work</h2>
-          <p className="work-subtext">
-            A curated showcase of recent digital products, web platforms, and
-            mobile applications.
-          </p>
-        </motion.div>
-
-        <motion.div
-          className="projects-grid"
-          variants={gridVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-40px" }}
-        >
-          {data.projects.map((project, index) => (
-            <motion.div key={project.id} variants={cardItemVariants}>
-              <Card
-                heading={project.title}
-                paragraph={project.para}
-                imgUrl={project.imageSrc}
-                imgWidth={project.imageWidth}
-                imgHeight={project.imageHeight}
-                lazy={index >= 3}
-                tags={project.tags}
-                projectLink={project.url}
-                onSelect={() => setSelectedProject(project)}
-              />
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-
-      <AnimatePresence>
-        {selectedProject && (
+    <MotionConfig reducedMotion="user">
+      <section className="section work-section" id="work">
+        <div className="container">
           <motion.div
-            className="project-modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
+            className="work-header"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
           >
-            <motion.div
-              className="project-modal-content"
-              initial={{ scale: 0.85, opacity: 0, y: 40 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.85, opacity: 0, y: 40 }}
-              transition={{ type: "spring", stiffness: 350, damping: 28 }}
-              onClick={e => e.stopPropagation()}
-            >
-              <button
-                className="project-modal-close"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close modal"
-              >
-                ✕
-              </button>
+            <span className="work-label">Selected Projects</span>
+            <h2 className="section-heading work-title">Work</h2>
+            <p className="work-subtext">
+              A curated showcase of recent digital products, web platforms, and
+              mobile applications.
+            </p>
+          </motion.div>
 
-              <motion.div
-                className="project-modal-image-wrap"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1, duration: 0.4 }}
-              >
-                <img
-                  src={selectedProject.imageSrc}
-                  alt={selectedProject.title}
-                  className="project-modal-image"
+          <motion.div
+            className="projects-grid"
+            variants={gridVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-40px" }}
+          >
+            {data.projects.map((project, index) => (
+              <motion.div key={project.id} variants={cardItemVariants}>
+                <Card
+                  id={project.id}
+                  heading={project.title}
+                  paragraph={project.para}
+                  imgUrl={project.imageSrc}
+                  imgWidth={project.imageWidth}
+                  imgHeight={project.imageHeight}
+                  lazy={index >= 3}
+                  tags={project.tags}
+                  projectLink={project.url}
+                  onSelect={() => setSelectedProject(project)}
                 />
               </motion.div>
+            ))}
+          </motion.div>
+        </div>
 
+        <AnimatePresence>
+          {selectedProject && (
+            <motion.div
+              className="project-modal-backdrop"
+              layoutRoot
+              // Fades its own background, not opacity: the card morphing into
+              // the panel inside has to stay visible throughout.
+              initial={BACKDROP_CLEAR}
+              animate={BACKDROP_DIM}
+              exit={BACKDROP_CLEAR}
+              transition={{ duration: 0.3 }}
+              onClick={() => setSelectedProject(null)}
+            >
               <motion.div
-                className="project-modal-details"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15, duration: 0.4 }}
+                className="project-modal-content"
+                layoutId={`project-${selectedProject.id}`}
+                style={{ borderRadius: 24 }}
+                transition={{ layout: MORPH }}
+                onClick={e => e.stopPropagation()}
               >
-                <span className="work-label">Project Preview</span>
-                <h3 className="project-modal-title">{selectedProject.title}</h3>
-                <p className="project-modal-desc">{selectedProject.para}</p>
-                {selectedProject.tags && selectedProject.tags.length > 0 && (
-                  <ul className="project-modal-tags">
-                    {selectedProject.tags.map(tag => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
-                )}
-                {selectedProject.url && selectedProject.url !== "" && (
-                  <a
-                    href={selectedProject.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="project-modal-btn"
+                <motion.button
+                  {...MODAL_ONLY}
+                  className="project-modal-close"
+                  onClick={() => setSelectedProject(null)}
+                  aria-label="Close modal"
+                >
+                  ✕
+                </motion.button>
+
+                <div className="project-modal-image-wrap">
+                  <motion.img
+                    src={selectedProject.imageSrc}
+                    alt={selectedProject.title}
+                    className="project-modal-image"
+                    layoutId={`project-image-${selectedProject.id}`}
+                    style={{ borderRadius: 8 }}
+                    transition={{ layout: MORPH }}
+                  />
+                </div>
+
+                <div className="project-modal-details">
+                  <motion.span className="work-label" {...MODAL_ONLY}>
+                    Project Preview
+                  </motion.span>
+                  <motion.h3
+                    className="project-modal-title"
+                    layoutId={`project-title-${selectedProject.id}`}
+                    transition={{ layout: MORPH }}
                   >
-                    Visit Website <span className="arrow">↗</span>
-                  </a>
-                )}
+                    {selectedProject.title}
+                  </motion.h3>
+                  <motion.p className="project-modal-desc" {...MODAL_ONLY}>
+                    {selectedProject.para}
+                  </motion.p>
+                  {selectedProject.tags && selectedProject.tags.length > 0 && (
+                    <motion.ul className="project-modal-tags" {...MODAL_ONLY}>
+                      {selectedProject.tags.map(tag => (
+                        <li key={tag}>{tag}</li>
+                      ))}
+                    </motion.ul>
+                  )}
+                  {selectedProject.url && selectedProject.url !== "" && (
+                    <motion.a
+                      {...MODAL_ONLY}
+                      href={selectedProject.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-modal-btn"
+                    >
+                      Visit Website <span className="arrow">↗</span>
+                    </motion.a>
+                  )}
+                </div>
               </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
+          )}
+        </AnimatePresence>
+      </section>
+    </MotionConfig>
   )
 }
 

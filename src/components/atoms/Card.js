@@ -1,7 +1,13 @@
 import React from "react"
 import { motion } from "framer-motion"
 
+// Shared by the card and the modal it morphs into (matching layoutIds), so
+// opening and closing move alike. Radii of morphing elements are inline
+// because Framer only corrects scale distortion on inline border radii.
+export const MORPH = { type: "spring", stiffness: 320, damping: 34 }
+
 const Card = ({
+  id,
   heading,
   paragraph,
   imgUrl,
@@ -15,14 +21,22 @@ const Card = ({
   const cardContent = (
     <motion.div
       className="project-card"
+      layoutId={`project-${id}`}
       whileHover={{ y: -6 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      transition={{
+        type: "spring",
+        stiffness: 300,
+        damping: 20,
+        layout: MORPH,
+      }}
       onClick={onSelect}
-      style={{ cursor: onSelect ? "pointer" : "default" }}
+      style={{ cursor: onSelect ? "pointer" : "default", borderRadius: 16 }}
     >
       <div className="card-image-container">
         <motion.img
           className="card-image"
+          layoutId={`project-image-${id}`}
+          style={{ borderRadius: 8 }}
           src={imgUrl}
           alt={heading}
           width={imgWidth}
@@ -30,11 +44,17 @@ const Card = ({
           loading={lazy ? "lazy" : "eager"}
           decoding="async"
           whileHover={{ scale: 1.05 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
+          transition={{ duration: 0.4, ease: "easeOut", layout: MORPH }}
         />
       </div>
       <div className="card-content">
-        <h3 className="card-title">{heading}</h3>
+        <motion.h3
+          className="card-title"
+          layoutId={`project-title-${id}`}
+          transition={{ layout: MORPH }}
+        >
+          {heading}
+        </motion.h3>
         <p className="card-description">{paragraph}</p>
         {tags.length > 0 && (
           <ul className="card-tags">
