@@ -2,6 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import {
   GRID,
+  LEVELS,
   edgeSign,
   piecePath,
   scatterOffset,
@@ -115,6 +116,22 @@ test("shuffleLayout moves every piece off its home cell and keeps it in the view
 test("shuffleLayout is deterministic per seed and differs between seeds", () => {
   assert.deepEqual(shuffleLayout(3), shuffleLayout(3))
   assert.notDeepEqual(shuffleLayout(3), shuffleLayout(4))
+})
+
+test("the 24-piece board fills the viewBox and shuffles fairly on every seed", () => {
+  const g = LEVELS[24]
+  assert.deepEqual([g.cols * g.cellW, g.rows * g.cellH], [480, 330])
+  for (const grid of Object.values(LEVELS)) {
+    for (let seed = 1; seed <= 200; seed++) {
+      shuffleLayout(seed, grid).forEach(({ x, y }, i) => {
+        assert.ok(Math.hypot(x, y) > SNAP_RADIUS, `seed ${seed} piece ${i}`)
+        const ax = (i % grid.cols) * grid.cellW + x
+        const ay = Math.floor(i / grid.cols) * grid.cellH + y
+        assert.ok(ax >= -0.01 && ax <= 480.01 - grid.cellW)
+        assert.ok(ay >= -0.01 && ay <= 330.01 - grid.cellH)
+      })
+    }
+  }
 })
 
 test("isHome snaps only within the radius", () => {

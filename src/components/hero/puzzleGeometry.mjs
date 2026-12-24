@@ -5,6 +5,12 @@
 
 export const GRID = { cols: 4, rows: 3, cellW: 120, cellH: 110, knob: 14 }
 
+// Playable boards by piece count. All fill the same 480×330 viewBox.
+export const LEVELS = {
+  12: GRID,
+  24: { cols: 6, rows: 4, cellW: 80, cellH: 82.5, knob: 10 },
+}
+
 const round = n => Number(n.toFixed(2))
 
 // +1 = tab (bulges out of this piece), -1 = blank (cut into this piece),
@@ -161,24 +167,33 @@ const unit = (seed, i, salt) => {
   return n - Math.floor(n)
 }
 
-// Offsets (relative to each piece's home) for a shuffled board: a cyclic
-// shift of the cells so no piece sits on its own cell, plus ±16 jitter,
-// clamped so every piece stays inside the viewBox. No rotation: the
-// board stays solvable by eye.
+// Nearest offset that keeps the piece's cell inside the board.
+export const clampToBoard = ({ x, y }, index, { cols, rows, cellW, cellH }) => {
+  const col = index % cols
+  const row = Math.floor(index / cols)
+  return {
+    x: round(Math.min((cols - 1 - col) * cellW, Math.max(-col * cellW, x))),
+    y: round(Math.min((rows - 1 - row) * cellH, Math.max(-row * cellH, y))),
+  }
+}
+
+// Offsets (relative to each piece's home) for a shuffled board: Sattolo's
+// algorithm gives a single-cycle permutation, so no piece sits on its own
+// cell, plus ±16 jitter, clamped to the board. No rotation: the board stays
+// solvable by eye.
 export const shuffleLayout = (seed, grid = GRID) => {
   const { cols, rows, cellW, cellH } = grid
   const total = cols * rows
-  const W = cols * cellW
-  const H = rows * cellH
-  const shift = 1 + (Math.abs(Math.floor(seed)) % (total - 1))
-  return [...Array(total).keys()].map(i => {
-    const target = (i + shift) % total
-    const homeX = (i % cols) * cellW
-    const homeY = Math.floor(i / cols) * cellH
-    let tx = (target % cols) * cellW + (unit(seed, i, 1) * 2 - 1) * 16
-    let ty = Math.floor(target / cols) * cellH + (unit(seed, i, 2) * 2 - 1) * 16
-    tx = Math.min(W - cellW, Math.max(0, tx))
-    ty = Math.min(H - cellH, Math.max(0, ty))
-    return { x: round(tx - homeX), y: round(ty - homeY) }
+  const cells = [...Array(total).keys()]
+  for (let i = total - 1; i > 0; i--) {
+    const j = Math.floor(unit(seed, i, 3) * i)
+    ;[cells[i], cells[j]] = [cells[j], cells[i]]
+  }
+  return cells.map((target, i) => {
+    const dCol = (target % cols) - (i % cols)
+    const dRow = Math.floor(target / cols) - Math.floor(i / cols)
+    const x = dCol * cellW + (unit(seed, i, 1) * 2 - 1) * 16
+    const y = dRow * cellH + (unit(seed, i, 2) * 2 - 1) * 16
+    return clampToBoard({ x, y }, i, grid)
   })
 }
