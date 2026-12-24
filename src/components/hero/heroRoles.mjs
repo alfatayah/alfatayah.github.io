@@ -1,6 +1,6 @@
 // Copy for the hero's rotating role line. Lives in a pure module (not
 // yourdata.js, which imports image assets) so node --test can pin the
-// count: header.scss cuts the hero-role-cycle keyframes for exactly four.
+// order: workflowScene.roleAt points at these by index.
 export const ROLE_LEAD = "I build"
 
 export const HERO_ROLES = [

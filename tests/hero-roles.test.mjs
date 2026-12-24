@@ -7,7 +7,7 @@ import {
 } from "../src/components/hero/heroRoles.mjs"
 
 test("exactly four roles, each short enough for one line", () => {
-  // header.scss cuts the hero-role-cycle keyframes for four phrases
+  // workflowScene.roleAt points at these four by index
   assert.equal(HERO_ROLES.length, 4)
   for (const r of HERO_ROLES) assert.ok(r.length <= 24, r)
   assert.equal(ROLE_LEAD, "I build")

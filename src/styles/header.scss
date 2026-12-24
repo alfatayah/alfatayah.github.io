@@ -16,17 +16,17 @@
   }
 }
 
-// Two columns from tablet up: copy left, puzzle mockup right. On phones
-// the mockup stacks above the centred copy.
+// Two columns from tablet up: copy left, workflow demo right. On phones
+// the demo stacks above the centred copy.
 .hero-grid {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   gap: 48px;
   align-items: center;
 
-  // Tablet: give the copy more room so the h1 keeps to two lines
+  // Tablet: equal halves, the demo's buttons need the width
   @include media(">=tablet", "<desktop") {
-    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-columns: 1fr 1fr;
     gap: 32px;
   }
 
@@ -43,7 +43,6 @@
 
   @include media("<tablet") {
     order: -1;
-    width: 85%;
     max-width: 360px;
     margin: 0 auto 28px;
     justify-self: center;
@@ -88,8 +87,8 @@
 }
 
 // Rotating role: four phrases stacked in one grid cell (so the line is as
-// wide as the longest phrase and never reflows), each shown for a quarter
-// of a 10 s cycle via animation-delay.
+// wide as the longest phrase and never reflows). The workflow demo picks
+// which one shows.
 .hero-role {
   display: inline-flex;
   align-items: baseline;
@@ -110,38 +109,16 @@
   grid-area: 1 / 1;
   color: var(--color-black);
   opacity: 0;
-  animation: hero-role-cycle 10s linear infinite;
-  animation-delay: calc(var(--i) * 2.5s);
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+
+  &.is-on {
+    opacity: 1;
+    transform: none;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
-
-    &:first-child {
-      opacity: 1;
-    }
-  }
-}
-
-@keyframes hero-role-cycle {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  4% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  21% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  25% {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-8px);
+    transition: none;
   }
 }
 
@@ -181,7 +158,7 @@
     }
 
     @include media(">=tablet", "<desktop") {
-      font-size: 2.5rem;
+      font-size: clamp(2rem, 4vw, 2.5rem);
     }
   }
 

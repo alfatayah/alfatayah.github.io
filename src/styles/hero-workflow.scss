@@ -1,0 +1,297 @@
+// Hero workflow demo (WorkflowDemo.js). Desktop lays the nodes out sideways;
+// below that they run top to bottom and cannot be dragged, so a swipe on the
+// canvas still scrolls the page.
+.hero-flow-canvas {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-bg-alt)
+    radial-gradient(#d9d9d9 1px, transparent 1.2px) 0 0 / 17px 17px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero-flow-wide {
+  @include media("<desktop") {
+    display: none;
+  }
+}
+
+.hero-flow-tall {
+  @include media(">=desktop") {
+    display: none;
+  }
+}
+
+.hero-flow-bar {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.hero-flow-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #dddddd;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #444444;
+  font-family: var(--font-main);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+
+  &:hover {
+    border-color: var(--color-black);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--color-black);
+    border-color: var(--color-black);
+    color: #ffffff;
+  }
+
+  @include media("<desktop") {
+    height: 40px;
+    padding: 0 10px;
+  }
+
+  // 320px phones: the four buttons still have to fit on one row
+  @media (max-width: 359px) {
+    padding: 0 7px;
+    font-size: 0.75rem;
+  }
+}
+
+.hero-flow-run {
+  margin-left: auto;
+  min-width: 80px;
+  border-color: var(--color-black);
+  color: var(--color-black);
+
+  @media (max-width: 359px) {
+    min-width: 66px;
+  }
+}
+
+.hero-flow-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+
+  // display: block above would otherwise beat the hiding rules
+  &.hero-flow-wide {
+    @include media("<desktop") {
+      display: none;
+    }
+  }
+
+  &.hero-flow-tall {
+    @include media(">=desktop") {
+      display: none;
+    }
+  }
+
+  text {
+    font-family: var(--font-main);
+    fill: var(--color-black);
+  }
+}
+
+.hero-flow-hint {
+  margin: 10px 2px 0;
+  font-size: 0.8125rem;
+  color: #666666;
+}
+
+.hero-flow-wire {
+  fill: none;
+  stroke: #d0d0d0;
+  stroke-width: 2.5;
+
+  &.is-sent {
+    stroke: var(--color-black);
+  }
+}
+
+.hero-flow-box {
+  fill: #ffffff;
+  stroke: #d8d8d8;
+  stroke-width: 1.5;
+  transition: fill 0.25s, stroke 0.25s;
+}
+
+.hero-flow-ring {
+  fill: none;
+  stroke: #bdbdbd;
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.hero-flow-icon {
+  fill: none;
+  stroke: var(--color-black);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: stroke 0.25s;
+}
+
+.hero-flow-svg {
+  .hero-flow-title {
+    font-size: 13px;
+    font-weight: 600;
+    transition: fill 0.25s;
+  }
+
+  .hero-flow-sub {
+    font-size: 11.5px;
+    fill: #666666;
+    transition: fill 0.25s;
+  }
+
+  .hero-flow-data {
+    text-anchor: end;
+  }
+
+  .hero-flow-small {
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+.hero-flow-tick {
+  opacity: 0;
+  transition: opacity 0.25s;
+
+  circle {
+    fill: var(--color-black);
+  }
+
+  path {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.8;
+  }
+}
+
+.hero-flow-svg .hero-flow-node {
+  &.is-on {
+    .hero-flow-box {
+      fill: var(--color-black);
+      stroke: var(--color-black);
+    }
+
+    .hero-flow-icon {
+      stroke: #ffffff;
+    }
+
+    .hero-flow-title {
+      fill: #ffffff;
+    }
+
+    .hero-flow-sub {
+      fill: #cccccc;
+    }
+
+    .hero-flow-ring {
+      opacity: 1;
+    }
+  }
+
+  &.is-done {
+    .hero-flow-box {
+      stroke: var(--color-black);
+    }
+
+    .hero-flow-tick {
+      opacity: 1;
+    }
+  }
+}
+
+.hero-flow-wide .hero-flow-node {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+
+  &:hover .hero-flow-box {
+    stroke: var(--color-black);
+  }
+
+  &.is-held {
+    cursor: grabbing;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
+  }
+
+  &:focus-visible .hero-flow-ring {
+    opacity: 1;
+    stroke: var(--color-black);
+  }
+}
+
+.hero-flow-phone {
+  fill: #ffffff;
+  stroke: var(--color-black);
+  stroke-width: 2.5;
+}
+
+.hero-flow-notch,
+.hero-flow-dot {
+  fill: var(--color-black);
+}
+
+.hero-flow-dot.is-head {
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.hero-flow-blank {
+  fill: #f1f1f1;
+}
+
+.hero-flow-card,
+.hero-flow-bubble rect {
+  fill: #ffffff;
+  stroke: var(--color-black);
+}
+
+.hero-flow-svg {
+  .hero-flow-bubble text {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .hero-flow-note {
+    rect {
+      fill: var(--color-black);
+    }
+
+    text {
+      fill: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .hero-flow-sub {
+      fill: #cccccc;
+      font-size: 11.5px;
+      font-weight: 400;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-flow * {
+    transition: none !important;
+  }
+}
