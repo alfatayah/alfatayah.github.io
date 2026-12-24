@@ -8,6 +8,7 @@ export const HERO_ROLES = [
   "React Native apps",
   "Laravel backends",
   "n8n workflows",
+  "Express APIs",
 ]
 
 // One stable sentence for screen readers while the visible phrases cycle.

@@ -1,7 +1,6 @@
 import React, { useEffect, useReducer, useRef, useState } from "react"
 import {
   END,
-  FLOW,
   LAYOUT,
   NAMES,
   NOTE,
@@ -14,6 +13,8 @@ import {
   move,
   newSim,
   nodeAt,
+  notice,
+  optionAt,
   pick,
   pointOn,
   roleAt,
@@ -21,6 +22,8 @@ import {
   sent,
   spring,
   step,
+  steps,
+  swap,
   toggle,
   wire,
   wirePath,
@@ -31,6 +34,10 @@ const ICONS = {
   form: "M-7-8H7V8H-7ZM-4-3H4M-4 1H4M-4 5H1",
   clock: "M-8.5 0A8.5 8.5 0 1 0 8.5 0A8.5 8.5 0 1 0-8.5 0M0-5V0L3.5 2.5",
   ai: "M0-9L2.4-2.4L9 0L2.4 2.4L0 9L-2.4 2.4L-9 0L-2.4-2.4Z",
+  search: "M4-2A6 6 0 1 0-8-2A6 6 0 1 0 4-2M2.5 2.5L8 8",
+  bot: "M-8-4H8V8H-8ZM0-4V-9M-3 1V3M3 1V3",
+  code: "M-4-6L-9 0L-4 6M4-6L9 0L4 6",
+  flow: "M-9-3H-4V3H-9ZM4-8H9V-3H4ZM4 3H9V8H4ZM-4 0H0M4-5.5H0V5.5H4",
   db: "M-8-5C-8-9 8-9 8-5V5C8 9-8 9-8 5ZM-8-5C-8-1 8-1 8-5M-8 0C-8 4 8 4 8 0",
 }
 const ARROWS = {
@@ -42,7 +49,7 @@ const ARROWS = {
 
 const Phone = ({ sim, wide, id }) => {
   const { vh, phone: p } = LAYOUT[wide ? "wide" : "tall"]
-  const flow = FLOW[sim.name]
+  const [title, label] = notice(sim)
   const drop = spring(seg(sim.t, NOTE, NOTE + 0.7))
   const shake =
     sim.t > NOTE && sim.t < NOTE + 0.45
@@ -83,7 +90,7 @@ const Phone = ({ sim, wide, id }) => {
             />
           ))}
         {wide &&
-          [flow.out[1], ...sim.history].slice(0, 4).map((label, i) => (
+          [label, ...sim.history].slice(0, 4).map((row, i) => (
             <g
               key={i}
               transform={`translate(${p.x + 8} ${150 + (i - 1 + filed) * 38})`}
@@ -91,7 +98,7 @@ const Phone = ({ sim, wide, id }) => {
             >
               <rect className="hero-flow-card" width="80" height="31" rx="6" />
               <text className="hero-flow-small" x="8" y="20">
-                {label}
+                {row}
               </text>
             </g>
           ))}
@@ -108,10 +115,10 @@ const Phone = ({ sim, wide, id }) => {
             rx="10"
           />
           <text x={textX} y={p.y + (wide ? 44 : 39)}>
-            {flow.out[0]}
+            {title}
           </text>
           <text className="hero-flow-sub" x={textX} y={p.y + (wide ? 61 : 56)}>
-            {flow.out[1]}
+            {label}
           </text>
         </g>
       </g>
@@ -127,11 +134,10 @@ const Phone = ({ sim, wide, id }) => {
   )
 }
 
-const Scene = ({ sim, wide, held, drag }) => {
+const Scene = ({ sim, wide, held, control }) => {
   const kind = wide ? "wide" : "tall"
   const { vw, vh, w, h } = LAYOUT[kind]
   const { t } = sim
-  const flow = FLOW[sim.name]
   const wires = [0, 1, 2].map(k => wire(sim, k, wide))
   const live = [0, 1, 2].find(k => t > OFF[k] && t < (k < 2 ? ON[k + 1] : NOTE))
   return (
@@ -176,7 +182,7 @@ const Scene = ({ sim, wide, held, drag }) => {
             ))}
           </g>
         ))}
-      {flow.nodes.map(([icon, title, sub], i) => {
+      {steps(sim).map(([icon, title, sub, , short], i) => {
         const [x, y] = nodeAt(sim, i, wide)
         const pop =
           t > ON[i] ? Math.sin(Math.PI * seg(t, ON[i], ON[i] + 0.32)) * 0.07 : 0
@@ -196,7 +202,7 @@ const Scene = ({ sim, wide, held, drag }) => {
             transform={`translate(${x + w / 2} ${
               y + h / 2
             }) scale(${scale}) translate(${-w / 2} ${-h / 2})`}
-            {...(wide ? drag(i, `${title} node, move with arrow keys`) : {})}
+            {...control(i, wide, `${title}, ${sub}`)}
           >
             <rect
               className="hero-flow-ring"
@@ -207,35 +213,51 @@ const Scene = ({ sim, wide, held, drag }) => {
               rx="15"
             />
             <rect className="hero-flow-box" width={w} height={h} rx="11" />
-            <path
-              className="hero-flow-icon"
-              transform={`translate(${wide ? "20 21" : "24 26"})`}
-              d={ICONS[icon]}
-            />
-            <text
-              className="hero-flow-title"
-              x={wide ? 11 : 46}
-              y={wide ? 50 : 23}
+            <g
+              key={title}
+              className={sim.swapped === i ? "hero-flow-swapped" : undefined}
             >
-              {title}
-            </text>
-            <text
-              className="hero-flow-sub"
-              x={wide ? 11 : 46}
-              y={wide ? 65 : 39}
-            >
-              {sub}
-            </text>
-            {!wide && (
+              <path
+                className="hero-flow-icon"
+                transform={`translate(${wide ? "20 21" : "24 26"})`}
+                d={ICONS[icon]}
+              />
               <text
-                className="hero-flow-title hero-flow-data"
-                x={w - 34}
-                y="31"
-                opacity={seg(t, show, show + 0.25)}
+                className="hero-flow-title"
+                x={wide ? 11 : 46}
+                y={wide ? 50 : 23}
               >
-                {flow.tall[i]}
+                {title}
               </text>
-            )}
+              <text
+                className="hero-flow-sub"
+                x={wide ? 11 : 46}
+                y={wide ? 65 : 39}
+              >
+                {sub}
+              </text>
+              {!wide && (
+                <text
+                  className="hero-flow-title hero-flow-data"
+                  x={w - 34}
+                  y="31"
+                  opacity={seg(t, show, show + 0.25)}
+                >
+                  {short}
+                </text>
+              )}
+            </g>
+            {[0, 1, 2].map(k => (
+              <circle
+                key={k}
+                className={`hero-flow-pip${
+                  k === optionAt(sim, i) ? " is-current" : ""
+                }`}
+                cx={(wide ? 48 : w / 2) + (k - 1) * 7}
+                cy={wide ? 18 : h - 8}
+                r="2"
+              />
+            ))}
             <g
               className="hero-flow-tick"
               transform={`translate(${wide ? w - 17 : w - 18} ${
@@ -355,7 +377,7 @@ const WorkflowDemo = ({ onRole }) => {
     }
   }, [sim])
 
-  const role = roleAt(sim.t)
+  const role = roleAt(sim)
   useEffect(() => onRole(role), [role, onRole])
 
   const act = change => {
@@ -367,39 +389,60 @@ const WorkflowDemo = ({ onRole }) => {
   const release = () => {
     if (held.current) act(() => (held.current = null))
   }
-  const drag = (i, label) => ({
+  const swapAt = i => act(() => swap(sim, i, still.current))
+  // Tap or Enter swaps a node; the wide layout can also drag it.
+  const control = (i, wide, label) => ({
     tabIndex: 0,
-    role: "group",
-    "aria-roledescription": "draggable node",
-    "aria-label": label,
-    onPointerDown: e => {
-      if (e.button) return
-      e.currentTarget.setPointerCapture(e.pointerId)
-      const svg = e.currentTarget.ownerSVGElement
-      const k = LAYOUT.wide.vw / svg.getBoundingClientRect().width
-      const [x, y] = sim.pos[i]
-      act(() => {
-        held.current = { i, k, dx: x - e.clientX * k, dy: y - e.clientY * k }
-      })
+    role: "button",
+    "aria-label": `${label}. Swap${wide ? ", or move with arrow keys" : ""}`,
+    // in the wide layout a pointer tap is handled on release (a drag also ends
+    // in a click), which leaves the clicks sent by screen readers
+    onClick: e => {
+      if (!wide || e.detail === 0) swapAt(i)
     },
-    onPointerMove: e => {
-      const g = held.current
-      if (g?.i !== i) return
-      const x = e.clientX * g.k + g.dx
-      const y = e.clientY * g.k + g.dy
-      act(() => move(sim, i, x, y, still.current))
-    },
-    onPointerUp: release,
-    onPointerCancel: release,
-    onLostPointerCapture: release,
     onKeyDown: e => {
-      const delta = ARROWS[e.key]
-      // leave browser shortcuts such as Alt+Left alone
-      if (!delta || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.altKey || e.ctrlKey || e.metaKey) return // browser shortcuts
+      const delta = wide && ARROWS[e.key]
+      const press = e.key === "Enter" || e.key === " "
+      if (!delta && !press) return
       e.preventDefault()
+      if (press) {
+        if (!e.repeat) swapAt(i)
+        return
+      }
       const [x, y] = sim.pos[i]
       act(() => move(sim, i, x + delta[0], y + delta[1], still.current))
     },
+    ...(wide && {
+      onPointerDown: e => {
+        if (e.button) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        const svg = e.currentTarget.ownerSVGElement
+        const k = LAYOUT.wide.vw / svg.getBoundingClientRect().width
+        const [x, y] = sim.pos[i]
+        const { clientX: cx, clientY: cy } = e
+        act(() => {
+          held.current = { i, k, cx, cy, dx: x - cx * k, dy: y - cy * k }
+        })
+      },
+      onPointerMove: e => {
+        const g = held.current
+        if (g?.i !== i) return
+        // a shaky tap is still a tap
+        if (Math.hypot(e.clientX - g.cx, e.clientY - g.cy) > 5) g.moved = true
+        if (!g.moved) return
+        const x = e.clientX * g.k + g.dx
+        const y = e.clientY * g.k + g.dy
+        act(() => move(sim, i, x, y, still.current))
+      },
+      onPointerUp: () => {
+        const tapped = held.current && !held.current.moved
+        release()
+        if (tapped) swapAt(i)
+      },
+      onPointerCancel: release,
+      onLostPointerCapture: release,
+    }),
   })
 
   const layouts = wide === null ? [true, false] : [wide]
@@ -433,16 +476,16 @@ const WorkflowDemo = ({ onRole }) => {
             sim={sim}
             wide={isWide}
             held={held.current?.i}
-            drag={drag}
+            control={control}
           />
         ))}
       </div>
       <p className="hero-flow-hint">
         <span className="hero-flow-wide">
-          Drag a node, pick a trigger, or press Run.
+          Click a step to swap the service, or drag it around.
         </span>
         <span className="hero-flow-tall">
-          Pick a trigger to see where it goes.
+          Tap any step to swap the service.
         </span>
       </p>
     </div>

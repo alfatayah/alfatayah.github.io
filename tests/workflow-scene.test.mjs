@@ -2,6 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import {
   END,
+  FLOW,
   NAMES,
   bubbles,
   move,
@@ -11,6 +12,8 @@ import {
   roleAt,
   start,
   step,
+  steps,
+  swap,
   toggle,
   wire,
 } from "../src/components/hero/workflowScene.mjs"
@@ -21,10 +24,53 @@ const run = (sim, seconds) => {
 }
 
 test("the role line follows the step on screen", () => {
-  assert.deepEqual(
-    [0, 2.5, 4.5, 6].map(t => HERO_ROLES[roleAt(t)]),
-    ["n8n workflows", "AI automations", "Laravel backends", "React Native apps"]
+  const sim = newSim()
+  const roles = [0, 2.5, 4.5, 6].map(t => HERO_ROLES[roleAt({ ...sim, t })])
+  assert.deepEqual(roles, [
+    "n8n workflows",
+    "AI automations",
+    "Laravel backends",
+    "React Native apps",
+  ])
+  for (const name of NAMES)
+    for (const [, title, , , , role] of FLOW[name].backends)
+      assert.ok(HERO_ROLES[role].startsWith(title), title)
+})
+
+test("watching alone shows every service", () => {
+  const sim = newSim()
+  const seen = NAMES.flatMap(name => steps({ ...sim, name }).slice(1))
+  assert.equal(new Set(seen.map(([, title]) => title)).size, 6)
+})
+
+test("swapping a node reruns the flow from that node", () => {
+  const sim = newSim()
+  pick(sim, "Chat")
+  run(sim, END)
+  swap(sim, 2)
+  assert.equal(steps(sim)[2][1], "Express")
+  assert.deepEqual([sim.t, sim.playing, sim.auto], [3.4, true, false])
+  assert.deepEqual(sim.history, ["Camera, Sat"])
+  swap(sim, 1)
+  assert.equal(steps(sim)[1][1], "pgvector")
+  assert.equal(sim.t, 1.4)
+  swap(sim, 2)
+  swap(sim, 2)
+  assert.equal(steps(sim)[2][1], "Laravel", "options wrap around")
+  assert.equal(
+    sim.t,
+    1.4,
+    "a step the data has not reached does not skip ahead"
   )
+  swap(sim, 0)
+  assert.deepEqual([sim.name, sim.t], ["Form", 0])
+})
+
+test("swapping with reduced motion shows the result at once", () => {
+  const sim = newSim()
+  pick(sim, "Chat", true)
+  swap(sim, 1, true)
+  assert.deepEqual([sim.t, sim.playing, sim.history], [END, false, []])
 })
 
 test("left alone, scenes follow each other and fill the phone list", () => {
@@ -104,11 +150,15 @@ test("bubbles all show at home, and step aside when a node is on them", () => {
   for (const name of NAMES) {
     const sim = newSim()
     pick(sim, name, true)
-    assert.deepEqual(
-      bubbles(sim).map(b => b.opacity),
-      [1, 1, 1],
-      name
-    )
+    for (let k = 0; k < 3; k++) {
+      assert.deepEqual(
+        bubbles(sim).map(b => b.opacity),
+        [1, 1, 1],
+        name
+      )
+      swap(sim, 1, true)
+      swap(sim, 2, true)
+    }
     move(sim, 1, 14, 186, true)
     assert.equal(bubbles(sim)[0].opacity, 0, name)
   }

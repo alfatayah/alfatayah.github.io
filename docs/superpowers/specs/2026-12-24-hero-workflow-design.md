@@ -16,8 +16,9 @@ Puzzle dinilai kurang menarik: pengunjung harus bekerja dulu dan tidak jadi tahu
 
 ## Perilaku
 - Pesan masuk, AI membaca, Laravel menyimpan, notifikasi sampai di HP. Tiga pemicu (Chat, Form, Schedule) bergantian sampai pengunjung memilih sendiri.
+- Setiap langkah bisa diganti dengan ketukan (atau Enter): pemicu, otak (AI, pgvector, OpenClaw), dan backend (Laravel, Express + MongoDB, n8n). Data mengalir ulang dari langkah itu. Tanpa disentuh, tiap pemicu memakai pasangan yang berbeda. Pilihannya diambil dari bagian Skills.
 - Teks "I build ..." mengikuti langkah yang menyala.
-- Desktop (≥1024 px): node bisa digeser dengan mouse, sentuhan, atau tombol panah. Di bawah itu alurnya vertikal dan tidak bisa digeser.
+- Desktop (≥1024 px): node bisa digeser dengan mouse, sentuhan, atau tombol panah. Di bawah itu alurnya vertikal: hanya diketuk, tidak bisa digeser.
 - Ponsel: judul dulu, demo di bawahnya.
 - Ada Pause. Saat animasi dikurangi, langsung tampil hasil akhir.
 - Isi pesan adalah ilustrasi, bukan data asli.

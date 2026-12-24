@@ -7,6 +7,7 @@
   border-radius: 14px;
   background: var(--color-bg-alt)
     radial-gradient(#d9d9d9 1px, transparent 1.2px) 0 0 / 17px 17px;
+  touch-action: manipulation; // quick taps must not zoom the page
   user-select: none;
   -webkit-user-select: none;
 }
@@ -219,22 +220,54 @@
   }
 }
 
-.hero-flow-wide .hero-flow-node {
-  cursor: grab;
+.hero-flow-svg .hero-flow-node {
+  cursor: pointer;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
 
   &:hover .hero-flow-box {
     stroke: var(--color-black);
   }
 
-  &.is-held {
-    cursor: grabbing;
-    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
-  }
-
   &:focus-visible .hero-flow-ring {
     opacity: 1;
     stroke: var(--color-black);
+  }
+}
+
+// which of the three options a node shows
+.hero-flow-pip {
+  fill: #cfcfcf;
+
+  &.is-current {
+    fill: var(--color-black);
+  }
+}
+
+.is-on .hero-flow-pip {
+  fill: #666666;
+
+  &.is-current {
+    fill: #ffffff;
+  }
+}
+
+.hero-flow-swapped {
+  animation: hero-flow-swap 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes hero-flow-swap {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.hero-flow-wide .hero-flow-node {
+
+  &.is-held {
+    cursor: grabbing;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
   }
 }
 
@@ -292,5 +325,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-flow * {
     transition: none !important;
+    animation: none !important;
   }
 }

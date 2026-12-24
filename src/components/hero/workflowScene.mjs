@@ -1,50 +1,145 @@
 // Rules of the hero's workflow demo, pure so node --test can drive them.
 // The messages are illustrations, not real data.
+//
+// Every step has three options; tapping a node swaps in the next one. An
+// option is [icon, title, subtitle, bubble lines, short text for phones, x],
+// where x is what the phone files (brains) or its HERO_ROLES index (backends).
+const backends = noun => [
+  ["db", "Laravel", `saves ${noun}`, ["201 Created"], "201 Created", 2],
+  [
+    "code",
+    "Express",
+    `stores ${noun}`,
+    ["saved in", "MongoDB"],
+    "Saved in MongoDB",
+    4,
+  ],
+  ["flow", "n8n", `routes ${noun}`, ["3 steps run"], "3 steps run", 3],
+]
 export const FLOW = {
   Chat: {
-    nodes: [
-      ["chat", "Message", "incoming"],
-      ["ai", "AI", "reads intent"],
-      ["db", "Laravel", "saves order"],
-    ],
-    bubbles: [
+    trigger: [
+      "chat",
+      "Message",
+      "incoming",
       ["Rent a camera", "for Saturday?"],
-      ["item: camera", "day: Saturday"],
-      ["201 Created"],
+      "Camera for Sat?",
     ],
-    tall: ["Camera for Sat?", "camera, Saturday", "201 Created"],
-    out: ["New order", "Camera, Sat"],
+    brains: [
+      [
+        "ai",
+        "AI",
+        "reads intent",
+        ["item: camera", "day: Saturday"],
+        "camera, Saturday",
+        "Camera, Sat",
+      ],
+      [
+        "search",
+        "pgvector",
+        "finds a match",
+        ["closest match:", "mirrorless kit"],
+        "mirrorless kit",
+        "Mirrorless",
+      ],
+      [
+        "bot",
+        "OpenClaw",
+        "checks stock",
+        ["2 cameras free", "on Saturday"],
+        "2 free Saturday",
+        "2 cameras",
+      ],
+    ],
+    backends: backends("order"),
+    notice: "New order",
   },
   Form: {
-    nodes: [
-      ["form", "Form", "submitted"],
-      ["ai", "AI", "sorts leads"],
-      ["db", "Laravel", "saves lead"],
-    ],
-    bubbles: [
+    trigger: [
+      "form",
+      "Form",
+      "submitted",
       ["Quote for a", "company site"],
-      ["type: website", "fit: high"],
-      ["201 Created"],
+      "Quote for a site",
     ],
-    tall: ["Quote for a site", "website, high fit", "201 Created"],
-    out: ["New lead", "Site quote"],
+    brains: [
+      [
+        "ai",
+        "AI",
+        "sorts leads",
+        ["type: website", "fit: high"],
+        "website, high fit",
+        "Site quote",
+      ],
+      [
+        "search",
+        "pgvector",
+        "finds similar",
+        ["2 past jobs", "look alike"],
+        "2 similar jobs",
+        "2 matches",
+      ],
+      [
+        "bot",
+        "OpenClaw",
+        "drafts reply",
+        ["reply drafted", "for review"],
+        "reply drafted",
+        "Reply ready",
+      ],
+    ],
+    backends: backends("lead"),
+    notice: "New lead",
   },
   Schedule: {
-    nodes: [
-      ["clock", "Schedule", "every 08:00"],
-      ["ai", "AI", "sums up data"],
-      ["db", "Laravel", "saves report"],
-    ],
-    bubbles: [
+    trigger: [
+      "clock",
+      "Schedule",
+      "every 08:00",
       ["Time for the", "daily report"],
-      ["5 returns due", "2 overdue"],
-      ["201 Created"],
+      "Daily report",
     ],
-    tall: ["Daily report", "5 due, 2 overdue", "201 Created"],
-    out: ["Report", "5 returns"],
+    brains: [
+      [
+        "ai",
+        "AI",
+        "sums up data",
+        ["5 returns due", "2 overdue"],
+        "5 due, 2 overdue",
+        "5 returns",
+      ],
+      [
+        "search",
+        "pgvector",
+        "reads notes",
+        ["3 notes about", "late returns"],
+        "3 notes found",
+        "3 notes",
+      ],
+      [
+        "bot",
+        "OpenClaw",
+        "runs checks",
+        ["stock counted", "2 overdue"],
+        "stock counted",
+        "2 overdue",
+      ],
+    ],
+    backends: backends("report"),
+    notice: "Report",
   },
 }
 export const NAMES = Object.keys(FLOW)
+
+// The three options on screen, and what the phone says about them.
+export const steps = ({ name, choice }) => [
+  FLOW[name].trigger,
+  FLOW[name].brains[choice[name][0]],
+  FLOW[name].backends[choice[name][1]],
+]
+export const notice = sim => [FLOW[sim.name].notice, steps(sim)[1][5]]
+export const optionAt = (sim, i) =>
+  i ? sim.choice[sim.name][i - 1] : NAMES.indexOf(sim.name)
 
 // Seconds: when each node lights up, when its wire starts carrying data,
 // when the phone gets the notification and files it in its list.
@@ -55,8 +150,9 @@ export const ROW = 6.4
 export const END = 8.8
 
 // Index into HERO_ROLES for the step on screen: n8n while the trigger fires,
-// then AI, Laravel and React Native.
-export const roleAt = t => (t < ON[1] ? 3 : t < ON[2] ? 0 : t < NOTE ? 2 : 1)
+// then AI, the chosen backend and React Native.
+export const roleAt = sim =>
+  sim.t < ON[1] ? 3 : sim.t < ON[2] ? 0 : sim.t < NOTE ? steps(sim)[2][5] : 1
 
 export const LAYOUT = {
   wide: {
@@ -92,6 +188,9 @@ export const newSim = () => ({
   playing: false,
   auto: true,
   history: [],
+  // each scene starts on another pair, so watching alone shows them all
+  choice: { Chat: [0, 0], Form: [1, 1], Schedule: [2, 2] },
+  swapped: null, // the node whose content was just swapped by hand
   pos: HOME.map(p => [...p]),
   sag: [0, 0, 0].map(() => ({ v: 0, s: 0 })),
 })
@@ -141,7 +240,7 @@ const overlaps = (a, b) =>
 // steps aside for other nodes and for newer bubbles.
 export const bubbles = sim => {
   const { w, h } = LAYOUT.wide
-  const all = FLOW[sim.name].bubbles.map((lines, i) => {
+  const all = steps(sim).map(([, , , lines], i) => {
     const [x, y] = sim.pos[i]
     const height = lines.length > 1 ? 44 : 27
     const above = y + h + 10 + height > 324
@@ -165,12 +264,16 @@ export const bubbles = sim => {
   })
 }
 
+const file = sim => {
+  sim.history = [notice(sim)[1], ...sim.history].slice(0, 3)
+}
+
 // Replays the scene `name`. With reduced motion it lands on the last frame.
 export const start = (sim, name, still) => {
   // with reduced motion a replay changes nothing, so it files nothing
-  if (sim.t > ROW && !(still && name === sim.name))
-    sim.history = [FLOW[sim.name].out[1], ...sim.history].slice(0, 3)
+  if (sim.t > ROW && !(still && name === sim.name)) file(sim)
   sim.name = name
+  sim.swapped = null
   sim.t = still ? END : 0
   sim.playing = !still
 }
@@ -179,6 +282,19 @@ export const start = (sim, name, still) => {
 export const pick = (sim, name, still) => {
   sim.auto = false
   start(sim, name, still)
+}
+
+// Swaps node i for its next option and sends the data on from there.
+export const swap = (sim, i, still) => {
+  if (i === 0) pick(sim, NAMES[(optionAt(sim, 0) + 1) % NAMES.length], still)
+  else {
+    if (sim.t > ROW && !still) file(sim)
+    sim.auto = false
+    sim.choice[sim.name][i - 1] = (optionAt(sim, i) + 1) % 3
+    sim.t = still ? END : Math.min(sim.t, OFF[i - 1])
+    sim.playing = !still
+  }
+  sim.swapped = i
 }
 
 export const toggle = (sim, still) => {
