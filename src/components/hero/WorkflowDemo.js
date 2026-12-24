@@ -287,12 +287,16 @@ const WorkflowDemo = ({ onRole }) => {
     let frame = 0
     let last = 0
     let visible = true
+    let painted = false
     const tick = now => {
       frame = 0
       const dt = clamp((now - last) / 1000, 0, 0.04)
       last = now
       const busy = step(sim, dt, visible)
-      redraw()
+      // Painting every other frame costs a third less CPU. A dragged node and
+      // the last frame are always painted.
+      painted = !painted
+      if (painted || held.current || !busy) redraw()
       if (busy) frame = requestAnimationFrame(tick)
     }
     wake.current = () => {

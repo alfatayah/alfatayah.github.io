@@ -225,19 +225,24 @@
     }
   }
 }
-// Phones held sideways: a smaller picture and tighter padding
-@media (max-height: 500px) {
+// Phones held sideways: picture beside the text, so nothing needs scrolling
+@media (max-height: 500px) and (orientation: landscape) {
   .project-modal-content {
+    flex-direction: row;
+
     .project-modal-image-wrap {
+      flex: 0 0 45%;
       padding: 12px;
 
       .project-modal-image {
-        max-height: 35vh;
+        max-height: calc(90vh - 24px);
       }
     }
 
     .project-modal-details {
-      padding: 20px 24px;
+      flex: 1;
+      min-width: 0;
+      padding: 20px 64px 20px 24px;
     }
   }
 }
