@@ -30,7 +30,7 @@
   ],
   "license": "0BSD",
   "scripts": {
-    "predeploy": "npm run build",
+    "predeploy": "gatsby clean && npm run build",
     "deploy": "gh-pages -d public --add",
     "build": "gatsby build",
     "develop": "gatsby develop",

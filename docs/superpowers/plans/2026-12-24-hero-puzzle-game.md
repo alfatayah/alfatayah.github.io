@@ -1,7 +1,7 @@
 # Hero Puzzle Jadi Game yang Layak Dimainkan: Plan
 
 - **Tanggal:** 2026-12-24
-- **Status:** Disetujui 2026-12-24. Tugas 1–5 selesai; Tugas 6 selesai, sudah di-deploy.
+- **Status:** Disetujui 2026-12-24. Tugas 1–5 selesai; Tugas 6 selesai, sudah di-deploy. **Diganti pada 2026-12-24** oleh workflow hidup (lihat `../specs/2026-12-24-hero-workflow-design.md`); kode puzzle sudah dihapus.
 - **Lanjutan dari:** `2026-11-08-hero-puzzle-product.md`
 
 **Tujuan:** pengunjung punya alasan untuk memainkan puzzle sampai selesai, lalu mengulanginya. Setiap puzzle yang selesai memperkenalkan satu project.
