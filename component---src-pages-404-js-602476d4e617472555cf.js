@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkreact_portfolio_template=self.webpackChunkreact_portfolio_template||[]).push([[125],{3331:function(e,t,l){l.r(t);var a=l(6540),n=l(4446),o=l(2269);t.default=()=>a.createElement(n.A,null,a.createElement(o.A,{title:"404: Not found"}),a.createElement("section",{className:"not-found"},a.createElement("h1",null,"Page not found"),a.createElement("p",null,"This address doesn't exist."),a.createElement("a",{href:"/"},"Back to home")))}}]);
+//# sourceMappingURL=component---src-pages-404-js-602476d4e617472555cf.js.map
