@@ -34,7 +34,7 @@ const ARROWS = {
 }
 const CONFETTI = ["#f4502f", "#ffc22e", "#2f63ee", "#ffffff", "#111111"]
 
-const image = name => `/table/${name}.webp`
+const image = name => `/toys/${name}.webp`
 const projectOf = i => data.projects.find(p => p.id === TOYS[i].project)
 
 // useLayoutEffect warns when Gatsby renders the page on the server

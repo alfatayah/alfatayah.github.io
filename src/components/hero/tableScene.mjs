@@ -5,7 +5,7 @@
 export const LAMP = 8
 export const FIGURE = 9
 
-// Index = sprite number in static/table (o30.webp is toy 3 at rest, o31 opened).
+// Index = sprite number in static/toys (o30.webp is toy 3 at rest, o31 opened).
 // `project` is the id in yourdata.js; `at` and `phone` are start positions as
 // fractions of the stage.
 export const TOYS = [

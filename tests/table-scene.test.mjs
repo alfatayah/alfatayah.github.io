@@ -47,7 +47,7 @@ const inside = t => {
 test("every toy has its images", () => {
   const has = n =>
     assert.ok(
-      existsSync(new URL(`../static/table/${n}.webp`, import.meta.url)),
+      existsSync(new URL(`../static/toys/${n}.webp`, import.meta.url)),
       n
     )
   for (let i = 0; i <= LAMP; i++)
