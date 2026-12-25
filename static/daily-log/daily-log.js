@@ -96,11 +96,14 @@
       var a = doc.createElement("a")
       a.setAttribute("href", "post.html?slug=" + encodeURIComponent(post.slug))
       a.textContent = titleText(post.title)
+      h2.lang = "id" // the posts are written in Indonesian
       h2.appendChild(a)
       item.appendChild(h2)
 
       if (post.excerpt) {
-        item.appendChild(text(doc, "p", "dl-excerpt", post.excerpt))
+        var excerpt = text(doc, "p", "dl-excerpt", post.excerpt)
+        excerpt.lang = "id"
+        item.appendChild(excerpt)
       }
       list.appendChild(item)
     })
@@ -393,9 +396,12 @@
     var article = doc.createElement("article")
     article.className = "dl-post"
     article.appendChild(text(doc, "p", "dl-date", formatDate(post.date)))
-    article.appendChild(text(doc, "h1", "dl-post-title", titleText(post.title)))
+    var heading = text(doc, "h1", "dl-post-title", titleText(post.title))
+    heading.lang = "id"
+    article.appendChild(heading)
     var body = doc.createElement("div")
     body.className = "dl-body"
+    body.lang = "id"
     body.innerHTML = post.html // already sanitized by Forme (allowlist)
     article.appendChild(body)
     container.appendChild(article)

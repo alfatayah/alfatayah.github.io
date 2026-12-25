@@ -39,12 +39,14 @@
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    width: 24px;
-    height: 18px;
+    box-sizing: border-box;
+    width: 44px;
+    height: 38px;
+    margin: -10px;
     background: transparent;
     border: none;
     cursor: pointer;
-    padding: 0;
+    padding: 10px;
     z-index: 1100;
 
     span {
@@ -56,9 +58,15 @@
     }
 
     &.is-active {
-      span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
-      span:nth-child(2) { opacity: 0; }
-      span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+      span:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+      }
+      span:nth-child(2) {
+        opacity: 0;
+      }
+      span:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+      }
     }
 
     @include media("<tablet") {
@@ -121,7 +129,9 @@
       transition: transform 0.3s ease;
       z-index: 1050;
 
-      &.open { transform: translateX(0); }
+      &.open {
+        transform: translateX(0);
+      }
 
       button,
       a {

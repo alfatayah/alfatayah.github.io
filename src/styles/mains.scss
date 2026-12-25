@@ -21,7 +21,7 @@
   --color-black: #111111;
   --color-white: #ffffff;
   --color-gray: #555555;
-  --color-gray-light: #888888;
+  --color-gray-light: #6b6b6b;
   --color-border: #e5e5e5;
   --color-bg: #ffffff;
   --color-bg-alt: #fafafa;
@@ -108,5 +108,26 @@ body {
 
   @include media("<tablet") {
     margin-bottom: 28px;
+  }
+}
+
+// below the fixed navbar
+.not-found {
+  padding: 160px 24px 120px;
+  text-align: center;
+
+  p {
+    margin: 12px 0 28px;
+    color: var(--color-gray);
+  }
+
+  a {
+    display: inline-block;
+    background: var(--color-black);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 14px 28px;
+    text-decoration: none;
+    font-weight: 600;
   }
 }

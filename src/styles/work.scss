@@ -14,7 +14,7 @@
   .work-label {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #888888;
+    color: var(--color-gray-light);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     display: inline-block;
@@ -148,8 +148,7 @@
       height: auto;
       object-fit: contain;
       background: #ffffff;
-      box-shadow:
-        0 1px 2px rgba(17, 24, 39, 0.08),
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08),
         0 12px 32px rgba(17, 24, 39, 0.16);
     }
   }
@@ -263,5 +262,25 @@
     border: 1px solid #e5e5e5;
     border-radius: 999px;
     padding: 3px 10px;
+  }
+}
+
+.work-cta {
+  margin-top: 40px;
+  text-align: center;
+
+  p {
+    color: var(--color-gray);
+    margin-bottom: 14px;
+  }
+
+  button {
+    background: var(--color-black);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 28px;
+    font: 600 0.9375rem var(--font-main);
+    cursor: pointer;
   }
 }

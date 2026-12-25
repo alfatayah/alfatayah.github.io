@@ -3,7 +3,7 @@
   "private": true,
   "description": "Portfolio Template For Awesome Peoples",
   "version": "0.1.0",
-  "homepage": "https://alfatayah.github.io",
+  "homepage": "https://alfatayah.id",
   "dependencies": {
     "framer-motion": "^12.42.2",
     "gatsby": "^5.7.0",

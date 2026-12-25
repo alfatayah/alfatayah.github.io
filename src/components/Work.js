@@ -6,6 +6,7 @@ import React, {
   useRef,
 } from "react"
 import { motion, AnimatePresence, MotionConfig } from "framer-motion"
+import scrollTo from "gatsby-plugin-smoothscroll"
 import Card, { MORPH } from "./atoms/Card"
 import data from "../yourdata"
 
@@ -133,6 +134,13 @@ const Work = forwardRef((_, ref) => {
               </motion.div>
             ))}
           </motion.div>
+
+          <div className="work-cta">
+            <p>Have a project or a role in mind?</p>
+            <button type="button" onClick={() => scrollTo("#contact")}>
+              Get in Touch
+            </button>
+          </div>
         </div>
 
         <AnimatePresence>

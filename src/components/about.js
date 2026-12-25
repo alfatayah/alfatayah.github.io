@@ -17,9 +17,7 @@ const About = () => {
           <div className="about-text-col">
             <p className="about-label">About Me</p>
             <h2 className="about-heading">Hi, I'm {data.name}</h2>
-            <p className="about-text">{data.aboutParaOne}</p>
-            <p className="about-text">{data.aboutParaTwo}</p>
-            <p className="about-text">{data.aboutParaThree}</p>
+            <p className="about-text">{data.aboutText}</p>
           </div>
           <div className="about-face-col">
             <div className="about-face">

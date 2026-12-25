@@ -40,9 +40,10 @@ export default {
     //Line 3 For Header
     "and experience",
   ],
+  headerTitle: "I build web apps, mobile apps and AI automations",
   //   Header Paragraph
   headerParagraph:
-    "Eight of them are on this table. Tap one, throw one, and find the three pairs.",
+    "Open to freelance projects and full-time roles. Eight things I've built are on this table. Tap one.",
 
   //Contact Email
   contactEmail: "fadhil.alfatayah@gmail.com",
@@ -55,7 +56,7 @@ export default {
       id: 1,
       title: "Nusa Kamera",
       tags: ["Laravel", "MySQL"],
-      para: "Web Apps to provide information, product, booking and estimate order in rental camera ",
+      para: "A camera rental website where customers browse products, estimate the cost of an order and book.",
       imageSrc: nusa,
       imageWidth: 981,
       imageHeight: 482,
@@ -65,7 +66,7 @@ export default {
       id: 2,
       title: "BAF Mobile",
       tags: ["React Native", "REST API"],
-      para: "Mobile apps to help customers submit credit product, track the installment credit and estimatation credit product",
+      para: "A mobile app where customers apply for credit products, track their installments and estimate credit costs.",
       imageSrc: mobile,
       imageWidth: 820,
       imageHeight: 643,
@@ -76,7 +77,7 @@ export default {
       id: 3,
       title: "Staycation",
       tags: ["Laravel", "MySQL"],
-      para: "Web Apps to provide admin booking hotel to book hotel, check status room and validation payment for rent",
+      para: "A hotel booking web app for admins to book rooms, check room status and verify payments.",
       imageSrc: stay,
       imageWidth: 687,
       imageHeight: 460,
@@ -86,7 +87,7 @@ export default {
       id: 4,
       title: "Nusa POS",
       tags: ["React", "Express", "MongoDB"],
-      para: "Website to provide point of sales and payment for rental product",
+      para: "A point-of-sale and payment website for rental products.",
       imageSrc: nusaPos,
       imageWidth: 1600,
       imageHeight: 807,
@@ -96,7 +97,7 @@ export default {
       id: 5,
       title: "Global Agro Coco",
       tags: ["Laravel", "Landing Page"],
-      para: "Landing Page Web to provide information about PT Global Agro Coco to sell them products",
+      para: "A landing page that presents PT Global Agro Coco and its products to buyers.",
       imageSrc: agro,
       imageWidth: 1600,
       imageHeight: 816,
@@ -106,7 +107,7 @@ export default {
       id: 6,
       title: "Booking System Nusa",
       tags: ["React", "Express", "MongoDB"],
-      para: "Web Apps to provide a booking system for the rental products in Nusa Kamera",
+      para: "A web booking system for Nusa Kamera's rental products.",
       imageSrc: nusabooking,
       imageWidth: 1600,
       imageHeight: 822,
@@ -116,7 +117,7 @@ export default {
       id: 7,
       title: "ITAM",
       tags: ["Laravel", "MySQL"],
-      para: "IT Asset Management system to track company assets, assignments, maintenance and lifecycle in one place",
+      para: "An IT asset management system that tracks company assets, assignments, maintenance and lifecycle in one place.",
       imageSrc: itamCover,
       imageWidth: 1280,
       imageHeight: 800,
@@ -126,7 +127,7 @@ export default {
       id: 8,
       title: "Camventory",
       tags: ["React Native", "Express", "MongoDB"],
-      para: "Inventory management app to track camera gear stock, availability, rentals and returns",
+      para: "An inventory app that tracks camera gear stock, availability, rentals and returns.",
       imageSrc: camventoryCover,
       imageWidth: 1280,
       imageHeight: 800,
@@ -137,12 +138,8 @@ export default {
   // End Work Section -----------------------
 
   // About Secton --------------
-  aboutParaOne:
-    "Passionate about building quality products and exploring new technologies. Constantly expanding my skillset into AI automation and intelligent workflows",
-  aboutParaTwo:
-    "I specialize in mobile and web development using modern frameworks such as React Native, React, Express, and Laravel to deliver seamless and scalable user experiences.",
-  aboutParaThree:
-    "Constantly expanding my skillset into AI automation and intelligent workflows, I enjoy solving real-world problems through clean code and modern tech stacks.",
+  aboutText:
+    "I'm a full-stack developer. I build booking, point-of-sale and inventory systems with Laravel, React and React Native, and automate repetitive work with n8n and AI agents.",
 
   //   End About Section ---------------------
 
@@ -197,12 +194,14 @@ export default {
 
   //   Contact Section --------------
 
-  contactSubHeading: "Let's create your next experience together",
+  contactSubHeading:
+    "Open to freelance projects and full-time roles. Tell me what you need.",
   social: [
     // Add Or Remove The Link Accordingly
-    { img: githubIcon, url: "https://github.com/alfatayah" },
+    { img: githubIcon, name: "GitHub", url: "https://github.com/alfatayah" },
     {
       img: linkindIcon,
+      name: "LinkedIn",
       url: "https://www.linkedin.com/in/fadhillah-alfatayah-1b5976130/",
     },
     // {

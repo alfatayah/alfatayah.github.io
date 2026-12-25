@@ -18,7 +18,7 @@ test("siteMetadata is Fadhil's, not the starter's", () => {
     "Portfolio of Fadhil Alfatayah: AI automation, intelligent workflows, and mobile & web products built with React Native, React, Express, and Laravel."
   )
   assert.equal(config.siteMetadata.author, "@alfatayah")
-  assert.equal(config.siteMetadata.siteUrl, "https://alfatayah.github.io")
+  assert.equal(config.siteMetadata.siteUrl, "https://alfatayah.id")
 })
 
 test("manifest matches the site identity", () => {

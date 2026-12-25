@@ -3,7 +3,7 @@ module.exports = {
     title: `Fadhil Alfatayah — AI Engineer & Full-Stack Developer`,
     description: `Portfolio of Fadhil Alfatayah: AI automation, intelligent workflows, and mobile & web products built with React Native, React, Express, and Laravel.`,
     author: `@alfatayah`,
-    siteUrl: `https://alfatayah.github.io`,
+    siteUrl: `https://alfatayah.id`,
   },
   plugins: [
     `gatsby-plugin-react-helmet`,

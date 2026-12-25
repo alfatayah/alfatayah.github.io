@@ -1,17 +1,38 @@
-import React from "react"
+import React, { Component } from "react"
 import { motion } from "framer-motion"
 import data from "../yourdata"
 import scrollTo from "gatsby-plugin-smoothscroll"
 import ProjectTable from "./hero/ProjectTable"
+
+// React removes the whole page when a component throws. If the table fails on
+// some browser, only the table goes: the copy and the rest of the site stay.
+class TableBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <section className="hero-section" id="home">
+        <div className="table-stage" style={{ height: 420, minHeight: 0 }}>
+          <div className="hero-copy">{this.props.copy}</div>
+        </div>
+      </section>
+    )
+  }
+}
 
 // The hero copy enters with a CSS keyframe stagger (see header.scss) rather
 // than a JS-driven animation: with Framer's initial={{ opacity: 0 }} the
 // heading stayed invisible until React hydrated, which made it the page's
 // LCP element at ~3.5 s. CSS starts at first paint and honours
 // prefers-reduced-motion.
-const Header = ({ onOpenProject }) => (
-  <ProjectTable onOpenProject={onOpenProject}>
-    <h1 className="hero-enter">Building products people love to use</h1>
+const copy = (
+  <>
+    <h1 className="hero-enter">{data.headerTitle}</h1>
     <p className="hero-paragraph hero-enter">{data.headerParagraph}</p>
     <div className="hero-cta-group hero-enter">
       <motion.button
@@ -33,7 +54,13 @@ const Header = ({ onOpenProject }) => (
         Get in Touch
       </motion.button>
     </div>
-  </ProjectTable>
+  </>
+)
+
+const Header = ({ onOpenProject }) => (
+  <TableBoundary copy={copy}>
+    <ProjectTable onOpenProject={onOpenProject}>{copy}</ProjectTable>
+  </TableBoundary>
 )
 
 export default Header

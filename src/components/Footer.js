@@ -38,7 +38,7 @@ const Footer = () => {
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 400, damping: 17 }}
               >
-                <img src={socialLink.img} alt="social" />
+                <img src={socialLink.img} alt={socialLink.name} />
               </motion.a>
             ))}
           </div>
