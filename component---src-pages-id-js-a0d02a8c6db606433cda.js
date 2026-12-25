@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkreact_portfolio_template=self.webpackChunkreact_portfolio_template||[]).push([[574],{3842:function(e,t,a){a.r(t);var l=a(6540),r=a(3181);t.default=()=>l.createElement(r.A,{lang:"id"})}}]);
+//# sourceMappingURL=component---src-pages-id-js-a0d02a8c6db606433cda.js.map
