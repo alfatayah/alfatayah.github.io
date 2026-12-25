@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useRef } from "react"
 
 import Layout from "../components/layout"
 import SEO from "../components/seo"
@@ -10,17 +10,19 @@ import Skills from "../components/skills"
 import Footer from "../components/Footer"
 import PuzzleDivider from "../components/atoms/PuzzleDivider"
 
-const IndexPage = () => (
-  <Layout>
-    <SEO />
-    <Header></Header>
-    <PuzzleDivider />
-    <About></About>
-    <PuzzleDivider />
-    <Work></Work>
-    <Skills></Skills>
-    <Footer></Footer>
-  </Layout>
-)
+const IndexPage = () => {
+  const work = useRef(null)
+  return (
+    <Layout>
+      <SEO />
+      <Header onOpenProject={id => work.current.open(id)}></Header>
+      <About></About>
+      <PuzzleDivider />
+      <Work ref={work}></Work>
+      <Skills></Skills>
+      <Footer></Footer>
+    </Layout>
+  )
+}
 
 export default IndexPage

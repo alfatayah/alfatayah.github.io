@@ -1,0 +1,597 @@
+// The project table in the hero (ProjectTable.js). Toys are positioned by the
+// script; --k is their scale. Offsets place the foot of the toy at 0, 0.
+$table: #8fd6c4;
+
+.hero-section {
+  --ink: var(--color-black);
+  --nav: 71px; // the fixed navbar
+  position: relative;
+  isolation: isolate; // the toys' z-indexes stay below the navbar and modal
+  overflow: hidden;
+  padding-top: var(--nav);
+  background: $table;
+  color: var(--ink);
+
+  @include media("<tablet") {
+    --nav: 65px;
+  }
+}
+
+.table-stage {
+  position: relative;
+  height: calc(100vh - var(--nav));
+  height: calc(100svh - var(--nav));
+  min-height: 600px;
+  user-select: none;
+  -webkit-user-select: none;
+
+  @include media("<tablet") {
+    min-height: 680px;
+  }
+}
+
+.table-toys,
+.table-dark,
+.table-glow,
+.table-fx {
+  position: absolute;
+  inset: 0;
+}
+
+.table-dark,
+.table-glow,
+.table-fx {
+  pointer-events: none;
+}
+
+.table-toys {
+  isolation: isolate;
+  visibility: hidden; // until the script has placed the toys
+
+  .is-ready & {
+    visibility: visible;
+  }
+}
+
+.table-toy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+
+  img,
+  .table-figure {
+    position: absolute;
+    top: calc(var(--k) * -267px);
+    left: calc(var(--k) * -150px);
+    width: calc(var(--k) * 356px);
+    height: calc(var(--k) * 376px);
+    max-width: none;
+    transform-origin: calc(var(--k) * 150px) calc(var(--k) * 267px);
+    pointer-events: none;
+  }
+
+  .table-shadow {
+    top: calc(var(--k) * -165px);
+    left: calc(var(--k) * -142px);
+    width: calc(var(--k) * 372px);
+    height: calc(var(--k) * 290px);
+    transform-origin: calc(var(--k) * 142px) calc(var(--k) * 165px);
+  }
+
+  // 13 frames of 200 × 460, looking left to looking right
+  .table-figure {
+    top: calc(var(--k) * -299px);
+    left: calc(var(--k) * -100px);
+    width: calc(var(--k) * 200px);
+    height: calc(var(--k) * 460px);
+    transform-origin: 50% 65%;
+    background: url("/table/figure.webp") 50% 0 / 1300% 100% no-repeat;
+  }
+
+  button {
+    --w: calc(var(--k) * 240px);
+    position: absolute;
+    top: calc(var(--k) * -184px);
+    left: calc(var(--w) / -2);
+    width: var(--w);
+    height: calc(var(--k) * 216px);
+    border: 0;
+    border-radius: 36%;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ink);
+    }
+  }
+
+  &.is-slim button {
+    --w: calc(var(--k) * 156px);
+  }
+}
+
+// Copy --------------------------------------------------------------------
+.table-stage .hero-copy {
+  position: absolute;
+  top: 44px;
+  left: max(40px, calc(50% - 510px));
+  z-index: 4;
+  width: 500px;
+  pointer-events: none; // a tap beside the text still hits the table
+  transition: opacity 0.35s, visibility 0.35s;
+
+  button {
+    pointer-events: auto;
+  }
+
+  h1 {
+    color: inherit;
+  }
+
+  @include media("<desktop") {
+    width: min(440px, 55%);
+  }
+
+  @include media("<tablet") {
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+  }
+
+  .is-sorted & {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.table-row {
+  position: absolute;
+  left: max(40px, calc(50% - 510px));
+  z-index: 4;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .is-sorted & {
+    opacity: 1;
+  }
+
+  @include media("<tablet") {
+    left: 20px;
+    font-size: 1.1875rem;
+
+    small {
+      display: inline;
+      margin-left: 6px;
+    }
+  }
+}
+
+// Lights off --------------------------------------------------------------
+.table-dark {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.table-glow {
+  z-index: 2;
+}
+
+.table-fx {
+  z-index: 3;
+  overflow: hidden;
+}
+
+.is-night {
+  --ink: #ffffff;
+
+  .table-dark {
+    opacity: 1;
+  }
+
+  .table-glow {
+    animation: table-fade 0.6s;
+  }
+
+  .hero-copy .hero-cta-group .btn-primary {
+    background: #ffc22e;
+    border-color: #ffc22e;
+    color: var(--color-black);
+  }
+}
+
+@keyframes table-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// Buttons and messages ----------------------------------------------------
+.table-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--color-black);
+  font: 600 0.9375rem var(--font-main);
+  cursor: pointer;
+
+  &.is-dark {
+    background: var(--color-black);
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #2f63ee;
+    outline-offset: 2px;
+  }
+}
+
+.table-bar {
+  position: absolute;
+  bottom: 24px;
+  left: max(40px, calc(50% - 510px));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  pointer-events: none;
+
+  button {
+    pointer-events: auto;
+  }
+
+  @include media("<tablet") {
+    right: 16px;
+    bottom: 14px;
+    left: 16px;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+.table-note {
+  position: absolute;
+  bottom: 76px; // above the bar
+  left: 50%;
+  z-index: 7;
+  width: min(520px, calc(100% - 32px));
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--color-black);
+  pointer-events: none;
+
+  > div {
+    padding: 18px 24px;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.2);
+    animation: table-rise 0.3s;
+  }
+
+  strong {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  button {
+    margin-top: 12px;
+    pointer-events: auto;
+  }
+}
+
+@keyframes table-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+// Project cards: one shape per toy ----------------------------------------
+.table-card {
+  position: absolute;
+  z-index: 6;
+  width: min(320px, calc(100% - 40px));
+  color: var(--color-black);
+  filter: drop-shadow(0 18px 22px rgba(11, 59, 48, 0.35));
+  animation: table-pop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 172px;
+    object-fit: cover;
+    object-position: top;
+
+    @include media("<tablet") {
+      height: 130px;
+    }
+
+    // small phones: leave room above the card for the toy itself
+    @media (max-width: 359px) {
+      height: 84px;
+    }
+  }
+
+  h2 {
+    margin: 14px 4px 6px;
+    font-size: 1.625rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0 4px 9px;
+    font-size: 0.9688rem;
+    line-height: 1.42;
+    color: #444444;
+  }
+
+  .table-card-tags {
+    margin-bottom: 13px;
+    font-weight: 700;
+    color: var(--color-black);
+  }
+
+  .is-dark {
+    margin-left: 4px;
+  }
+}
+
+@keyframes table-pop {
+  from {
+    opacity: 0;
+    transform: translate(-90px, 70px) scale(0.2) rotate(-14deg);
+  }
+}
+
+.table-card-paper {
+  position: relative;
+  padding: 14px 14px 18px;
+  background: #ffffff;
+}
+
+.table-card-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-black);
+  color: #ffffff;
+  font-size: 1.125rem;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid #2f63ee;
+    outline-offset: 2px;
+  }
+}
+
+.is-photo .table-card-paper {
+  transform: rotate(-3deg);
+}
+
+.is-phone .table-card-paper {
+  padding: 0 0 18px;
+  border: 9px solid #1b1b20;
+  border-radius: 30px;
+  overflow: hidden;
+
+  h2,
+  p,
+  .is-dark {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+}
+
+.is-hanger .table-card-paper {
+  border-top: 40px solid #f4502f;
+  border-radius: 14px;
+  transform: rotate(2deg);
+
+  // the hole for the door handle
+  &::before {
+    content: "";
+    position: absolute;
+    top: -31px;
+    left: calc(50% - 11px);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: $table;
+  }
+}
+
+.is-receipt .table-card-paper {
+  padding: 24px 20px 36px;
+  // a torn lower edge
+  mask: conic-gradient(
+        from -45deg at bottom,
+        #0000,
+        #000 1deg 89deg,
+        #0000 90deg
+      )
+      50% 100% / 24px 12px repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat;
+  -webkit-mask: conic-gradient(
+        from -45deg at bottom,
+        #0000,
+        #000 1deg 89deg,
+        #0000 90deg
+      )
+      50% 100% / 24px 12px repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat;
+
+  h2 {
+    margin-top: 0;
+    padding-right: 40px;
+  }
+
+  ul {
+    margin-bottom: 14px;
+    border-bottom: 1px dashed #999999;
+    list-style: none;
+  }
+
+  li {
+    padding: 8px 4px;
+    border-top: 1px dashed #999999;
+    font-size: 0.9688rem;
+    font-weight: 600;
+  }
+}
+
+.is-stamp .table-card-paper {
+  border: 9px solid #ffffff;
+  outline: 2px dashed #f4502f;
+  outline-offset: -7px;
+  transform: rotate(2.5deg);
+}
+
+.is-calendar .table-card-paper {
+  border-top: 46px solid #2f63ee;
+
+  // the wire binding
+  &::before {
+    content: "";
+    position: absolute;
+    top: -58px;
+    left: 18px;
+    right: 18px;
+    height: 22px;
+    background: repeating-linear-gradient(
+      90deg,
+      #c9ccd3 0 7px,
+      transparent 7px 34px
+    );
+  }
+}
+
+.is-tag .table-card-paper {
+  border-radius: 10px;
+  background: #ffc22e;
+
+  p {
+    color: #333333;
+  }
+
+  // the bar code
+  .table-card-tags::after {
+    content: "";
+    display: block;
+    height: 34px;
+    margin-top: 12px;
+    background: repeating-linear-gradient(
+      90deg,
+      #111 0 3px,
+      transparent 3px 6px,
+      #111 6px 11px,
+      transparent 11px 14px,
+      #111 14px 16px,
+      transparent 16px 21px
+    );
+  }
+}
+
+.is-case .table-card-paper {
+  border-left: 14px solid #ffc22e;
+  border-radius: 4px;
+}
+
+.is-hello .table-card-paper {
+  padding: 24px 20px 22px;
+  border-radius: 22px;
+
+  h2 {
+    margin-top: 0;
+    padding-right: 40px;
+  }
+}
+
+// Sparks, added by the script and gone when their animation ends ----------
+.table-ring,
+.table-flash,
+.table-confetti {
+  position: absolute;
+}
+
+.table-ring {
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  animation: table-ring 0.6s ease-out forwards;
+}
+
+.table-flash {
+  width: 520px;
+  height: 520px;
+  margin: -260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffde8 0, #fffde800 65%);
+  animation: table-flash 0.5s ease-out forwards;
+}
+
+.table-confetti {
+  width: 11px;
+  height: 15px;
+  animation: table-confetti 1.7s cubic-bezier(0.2, 0.6, 0.5, 1) forwards;
+}
+
+@keyframes table-ring {
+  to {
+    opacity: 0;
+    border-width: 0.2px;
+    transform: scale(34, 24);
+  }
+}
+
+@keyframes table-flash {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes table-confetti {
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-section * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

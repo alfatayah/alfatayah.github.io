@@ -2,6 +2,7 @@ import React from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import data from "../yourdata"
 import { gridVariants, itemVariants, skillCustom } from "./skillsMotion.mjs"
+import WorkflowDemo from "./hero/WorkflowDemo"
 
 const Skills = () => {
   const reduce = useReducedMotion()
@@ -18,6 +19,8 @@ const Skills = () => {
           >
             <h2 className="section-heading">Skills</h2>
           </motion.div>
+
+          <WorkflowDemo />
 
           <motion.div
             className="skills-grid"

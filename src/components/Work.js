@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef } from "react"
+import React, {
+  forwardRef,
+  useState,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react"
 import { motion, AnimatePresence, MotionConfig } from "framer-motion"
 import Card, { MORPH } from "./atoms/Card"
 import data from "../yourdata"
@@ -39,7 +45,8 @@ const MODAL_ONLY = {
   exit: { opacity: 0, transition: { duration: 0.08 } },
 }
 
-const Work = () => {
+// ref.open(id) lets the project table in the hero open the same modal.
+const Work = forwardRef((_, ref) => {
   const [selectedProject, setSelectedProject] = useState(null)
 
   const dialog = useRef(null)
@@ -49,6 +56,9 @@ const Work = () => {
     opener.current = document.activeElement
     setSelectedProject(project)
   }
+  useImperativeHandle(ref, () => ({
+    open: id => open(data.projects.find(p => p.id === id)),
+  }))
 
   // While the modal is open: lock the page, keep Tab inside, close on Escape,
   // and hand focus back to the card afterwards.
@@ -211,6 +221,6 @@ const Work = () => {
       </section>
     </MotionConfig>
   )
-}
+})
 
 export default Work

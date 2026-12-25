@@ -1,6 +1,59 @@
-// Hero workflow demo (WorkflowDemo.js). Desktop lays the nodes out sideways;
-// below that they run top to bottom and cannot be dragged, so a swipe on the
+// Workflow demo in the Skills section (WorkflowDemo.js). Desktop lays the nodes
+// out sideways; below that they run top to bottom and cannot be dragged, so a swipe on the
 // canvas still scrolls the page.
+.hero-flow {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto 40px;
+
+  @include media("<tablet") {
+    max-width: 360px;
+  }
+
+  .hero-name {
+    margin-bottom: 14px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--color-gray);
+  }
+}
+
+// Rotating role: four phrases stacked in one grid cell (so the line is as
+// wide as the longest phrase and never reflows). The workflow demo picks
+// which one shows.
+.hero-role {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hero-role-stack {
+  display: inline-grid;
+  text-align: left;
+}
+
+.hero-role-item {
+  grid-area: 1 / 1;
+  color: var(--color-black);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+
+  &.is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .hero-flow-canvas {
   position: relative;
   border: 1px solid var(--color-border);

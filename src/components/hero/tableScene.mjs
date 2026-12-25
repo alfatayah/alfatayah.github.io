@@ -1,0 +1,326 @@
+// The project table in the hero: which toys lie on it and how they move.
+// Pure (no DOM, no images) so node --test can run it; ProjectTable.js draws it.
+// Positions are px inside the stage; a toy's x, y is where it touches the table.
+
+export const LAMP = 8
+export const FIGURE = 9
+
+// Index = sprite number in static/table (o30.webp is toy 3 at rest, o31 opened).
+// `project` is the id in yourdata.js; `at` and `phone` are start positions as
+// fractions of the stage.
+export const TOYS = [
+  { project: 1, card: "photo", at: [0.3, 0.757], phone: [0.18, 0.39] },
+  { project: 2, card: "phone", at: [0.545, 0.35], phone: [0.48, 0.435] },
+  { project: 3, card: "hanger", at: [0.7, 0.33], phone: [0.8, 0.425] },
+  { project: 4, card: "receipt", at: [0.875, 0.42], phone: [0.18, 0.575] },
+  { project: 5, card: "stamp", at: [0.6, 0.6], phone: [0.49, 0.605] },
+  { project: 6, card: "calendar", at: [0.755, 0.646], phone: [0.8, 0.58] },
+  { project: 7, card: "tag", at: [0.46, 0.889], phone: [0.27, 0.735] },
+  { project: 8, card: "case", at: [0.92, 0.834], phone: [0.73, 0.735] },
+  { label: "Lamp", at: [0.93, 0.22], phone: [0.68, 0.88] },
+  { label: "Fadhil", card: "hello", at: [0.61, 0.889], phone: [0.33, 0.885] },
+]
+
+export const PAIRS = [
+  {
+    toys: [0, 5],
+    title: "Camera and calendar",
+    text: "Booking System Nusa takes the rental bookings for Nusa Kamera.",
+  },
+  {
+    toys: [0, 7],
+    title: "Camera and case",
+    text: "Camventory tracks camera gear: stock, rentals and returns.",
+  },
+  {
+    toys: [3, 5],
+    title: "Register and calendar",
+    text: "First the booking, then the payment. Both run on React, Express and MongoDB.",
+  },
+]
+
+const STACKS = [
+  ["Laravel", "Laravel"],
+  ["React and Express", "React"],
+  ["React Native", "React Native"],
+]
+
+// Rows for "Tidy up", read from the project tags.
+export const stacks = projects =>
+  STACKS.map(([name, tag]) => ({
+    name,
+    toys: TOYS.flatMap((toy, i) =>
+      projects.find(p => p.id === toy.project)?.tags.includes(tag) ? [i] : []
+    ),
+  }))
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+
+export const newTable = () => ({
+  toys: TOYS.map((_, i) => ({
+    i,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    lift: 0,
+    vlift: 0,
+    roll: 0, // the coconut turns as it moves
+    scale: 1,
+    quiet: 0, // steps until this toy may click against another again
+  })),
+  found: new Set(),
+  held: null, // toy under the finger
+  focus: null, // toy whose card is open
+  card: null, // rect of that card
+  goals: null, // targets while tidied
+  home: null, // where toys go back to once a card closes
+})
+
+// `copy` and `bar` are the rects toys must stay clear of.
+export const resize = (t, w, h, copy, bar) => {
+  const first = !t.w
+  const [sx, sy] = first ? [1, 1] : [w / t.w, h / t.h]
+  t.w = w
+  t.h = h
+  t.phone = w < 768
+  t.k = t.phone
+    ? Math.min(0.4, w / 960)
+    : w < 1024
+    ? 0.5
+    : Math.min(0.74, 0.3 + w / 3600)
+  t.r = t.k * 108
+  t.copy = copy
+  t.bar = t.phone ? null : bar
+  t.home = null
+  t.toys.forEach((p, i) => {
+    const [fx, fy] = TOYS[i][t.phone ? "phone" : "at"]
+    p.x = first ? fx * w : p.x * sx
+    p.y = first ? fy * h : p.y * sy
+  })
+}
+
+export const dropIn = t =>
+  t.toys.forEach((p, i) => (p.lift = 240 + i * 62 + (i % 3) * 50))
+
+const floor = t => t.h - (t.phone ? 72 : 16)
+
+export const drag = (t, p, x, y) => {
+  const nx = clamp(x, t.r * 0.6, t.w - t.r * 0.6)
+  const ny = clamp(y, 50, floor(t))
+  p.vx = p.vx * 0.5 + (nx - p.x) * 0.5
+  p.vy = p.vy * 0.5 + (ny - p.y) * 0.5
+  p.x = nx
+  p.y = ny
+}
+
+export const release = t => {
+  const p = t.held
+  t.held = null
+  if (!p) return
+  const speed = Math.hypot(p.vx, p.vy)
+  const cap = speed > 30 ? 30 / speed : 1
+  p.vx *= cap
+  p.vy *= cap
+  p.vlift = 0
+}
+
+export const openToy = (t, p) => {
+  // keep the older spots: a second card may open while toys still walk back
+  t.home = t.toys.map((o, i) => t.home?.[i] || [o.x, o.y])
+  t.focus = p
+}
+
+export const closeToy = t => {
+  t.focus = null
+  t.card = null
+}
+
+// A tap on the empty table: everything nearby jumps away from it.
+export const slam = (t, x, y) => {
+  t.home = null
+  for (const p of t.toys) {
+    const dx = p.x - x
+    const dy = p.y - y
+    const d = Math.hypot(dx, dy) || 1
+    const force = Math.max(0, 1 - d / (t.phone ? 420 : 760))
+    p.vlift = 19 * force
+    p.vx += (dx / d) * 11 * force
+    p.vy += (dy / d) * 8 * force
+  }
+}
+
+export const rowY = (t, row) =>
+  (t.phone ? [0.24, 0.5, 0.76] : [0.29, 0.59, 0.89])[row] * t.h
+
+export const tidy = (t, rows) => {
+  const first = t.copy.l + 320 // clear of the row labels
+  const gap = Math.min(205, (t.w - t.r * 1.6 - first) / 3)
+  const x = c => (t.phone ? t.w * (0.14 + c * 0.24) : first + c * gap)
+  const side = t.w * (t.phone ? 0.86 : 0.91)
+  t.home = null
+  t.goals = []
+  rows.forEach(({ toys }, r) =>
+    toys.forEach((i, c) => (t.goals[i] = [x(c), rowY(t, r)]))
+  )
+  t.goals[LAMP] = [side, rowY(t, 1)]
+  t.goals[FIGURE] = [side, rowY(t, 2)]
+}
+
+export const mess = (t, hop) => {
+  t.goals = null
+  t.toys.forEach((p, i) => {
+    const [fx, fy] = TOYS[i][t.phone ? "phone" : "at"]
+    p.vx = (fx * t.w - p.x) * 0.072
+    p.vy = (fy * t.h - p.y) * 0.072
+    if (hop) p.vlift = 9 + (i % 4) * 3
+  })
+}
+
+// Index of a pair the held toy has just completed, or -1.
+export const newPair = t =>
+  PAIRS.findIndex(({ toys: [a, b] }, j) => {
+    if (t.found.has(j) || (t.held?.i !== a && t.held?.i !== b)) return false
+    const [p, q] = [t.toys[a], t.toys[b]]
+    if (Math.hypot(p.x - q.x, p.y - q.y) >= t.r * 2.05) return false
+    t.found.add(j)
+    return true
+  })
+
+const pushOut = (t, p, rect, pad) => {
+  const cy = p.y - t.k * 70 // the middle of the toy, not its foot
+  const dx = p.x - clamp(p.x, rect.l, rect.r)
+  const dy = cy - clamp(cy, rect.t, rect.b)
+  const d = Math.hypot(dx, dy)
+  if (d >= pad) return false
+  if (d >= 1) {
+    const f = (pad - d) * 0.14
+    p.vx += (dx / d) * f
+    p.vy += (dy / d) * f
+  } else if (rect.r - p.x < rect.b - cy) p.vx += 2.6
+  else p.vy += 2.6
+  return true
+}
+
+// Where the toy stands while its card is open.
+const beside = ({ card, phone, w, h, r }) => {
+  if (phone) return [w / 2, Math.max(170, card ? card.t + 6 : h * 0.4)]
+  if (!card) return [w / 2, h * 0.7]
+  return [
+    card.l - r * 1.15,
+    Math.min(h - 70, card.t + (card.b - card.t) * 0.78),
+  ]
+}
+
+const moveToy = (t, p, on) => {
+  let busy = false
+  if (p.lift > 0 || p.vlift) {
+    busy = true
+    p.vlift -= 1.9
+    p.lift += p.vlift
+    if (p.lift <= 0) {
+      p.lift = 0
+      if (p.vlift < -7) {
+        on("land", p)
+        p.vlift *= -0.34
+      } else p.vlift = 0
+    }
+  }
+
+  const walking = t.home && !t.card && !t.goals
+  const goal =
+    p === t.focus ? beside(t) : t.goals ? t.goals[p.i] : walking && t.home[p.i]
+  if (goal) {
+    p.vx = (p.vx + (goal[0] - p.x) * 0.03) * 0.86
+    p.vy = (p.vy + (goal[1] - p.y) * 0.03) * 0.86
+    const near = Math.hypot(goal[0] - p.x, goal[1] - p.y) < 3
+    if (walking && near && Math.hypot(p.vx, p.vy) < 0.6) {
+      p.vx = p.vy = 0
+      t.home[p.i] = null
+    }
+  }
+
+  p.x += p.vx
+  p.y += p.vy
+  p.roll += p.vx * 1.1
+  p.vx *= 0.93
+  p.vy *= 0.93
+  if (Math.abs(p.vx) + Math.abs(p.vy) > 0.06) busy = true
+  else p.vx = p.vy = 0
+
+  const [left, right] = [t.r * 0.9, t.w - t.r * 0.9]
+  const [top, bottom] = [t.phone ? 100 : 155, floor(t)]
+  if (p.x < left || p.x > right) p.vx *= -0.5
+  if (p.y < top || p.y > bottom) p.vy *= -0.5
+  p.x = clamp(p.x, left, right)
+  p.y = clamp(p.y, top, bottom)
+
+  if (p !== t.focus && !t.goals) {
+    if (pushOut(t, p, t.copy, t.r * (t.phone ? 1.2 : 0.62))) busy = true
+    if (t.bar && !t.home && pushOut(t, p, t.bar, t.r * 0.5)) busy = true
+    if (t.card && pushOut(t, p, t.card, t.r * 0.55)) busy = true
+  }
+  return busy
+}
+
+const bump = (t, a, b, on) => {
+  // two toys that still have a story to tell do not push each other away
+  const story = PAIRS.some(
+    ({ toys }, j) => !t.found.has(j) && toys[0] === a.i && toys[1] === b.i
+  )
+  if (story && (t.held === a || t.held === b)) return false
+  const focused = t.focus === a || t.focus === b
+  if (t.goals && !focused) return false
+
+  const dx = b.x - a.x || 0.1
+  const dy = (b.y - a.y) * 1.3 // seen from above at an angle
+  const d = Math.hypot(dx, dy)
+  const overlap = t.r * 1.62 * (focused ? 1.35 : 1) - d
+  if (overlap <= 0) return false
+  const speed = Math.hypot(a.vx - b.vx, a.vy - b.vy)
+  if (speed > 7 && !a.quiet) {
+    on("knock", a, speed)
+    a.quiet = 9
+  }
+  const f = overlap * 0.1
+  for (const [p, s] of [
+    [a, -1],
+    [b, 1],
+  ]) {
+    if (p === t.held || p === t.focus) continue
+    p.vx += (s * f * dx) / d
+    p.vy += (s * f * dy) / d / 1.3
+  }
+  return overlap > 1
+}
+
+// One 1/60 s step. `on(kind, toy, speed)` reports sounds. False = at rest.
+export const step = (t, on = () => {}) => {
+  let busy = !!t.held
+  for (const p of t.toys) {
+    if (p === t.held) p.lift += (36 - p.lift) * 0.25
+    else if (moveToy(t, p, on)) busy = true
+    const size = p === t.focus ? (t.phone ? 1.35 : 1.4) : 1
+    if (Math.abs(size - p.scale) > 0.004) {
+      p.scale += (size - p.scale) * 0.16
+      busy = true
+    }
+    p.quiet = Math.max(0, p.quiet - 1)
+  }
+  const walking = t.home && !t.card && !t.goals
+  if (!walking || t.focus)
+    for (const a of t.toys)
+      for (const b of t.toys) if (a.i < b.i && bump(t, a, b, on)) busy = true
+  if (t.home && !t.home.some(Boolean)) t.home = null
+  return busy
+}
+
+// Which of the 13 figure frames (0 left … 12 right) faces a point.
+export const facing = (t, point) => {
+  if (!point) return 6
+  const p = t.toys[FIGURE]
+  const dx = point.x - p.x
+  const dy = Math.max(point.y - (p.y - t.k * 90), -Math.abs(dx) * 0.2) + 60
+  const turn = clamp(Math.atan2(dx, dy), -Math.PI / 2, Math.PI / 2)
+  return 6 + Math.round((turn / (Math.PI / 2)) * 6)
+}

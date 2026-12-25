@@ -28,6 +28,7 @@ import {
   wire,
   wirePath,
 } from "./workflowScene.mjs"
+import { HERO_ROLES, ROLE_LEAD, rolesSentence } from "./heroRoles.mjs"
 
 const ICONS = {
   chat: "M-8-7H8V4H-1L-5 8V4H-8Z",
@@ -292,8 +293,8 @@ const Scene = ({ sim, wide, held, control }) => {
 }
 
 // The first frame is server-rendered in both layouts (CSS shows one), so the
-// hero paints complete before React hydrates.
-const WorkflowDemo = ({ onRole }) => {
+// section paints complete before React hydrates.
+const WorkflowDemo = () => {
   const simRef = useRef(null)
   if (!simRef.current) simRef.current = newSim()
   const sim = simRef.current
@@ -378,7 +379,6 @@ const WorkflowDemo = ({ onRole }) => {
   }, [sim])
 
   const role = roleAt(sim)
-  useEffect(() => onRole(role), [role, onRole])
 
   const act = change => {
     change()
@@ -449,6 +449,24 @@ const WorkflowDemo = ({ onRole }) => {
 
   return (
     <div className="hero-flow">
+      {/* The role follows the demo; screen readers get one stable sentence
+        instead of the changing phrases. */}
+      <p className="hero-name">
+        <span className="visually-hidden">{rolesSentence()}</span>
+        <span className="hero-role" aria-hidden="true">
+          <span className="hero-role-lead">{ROLE_LEAD}</span>
+          <span className="hero-role-stack">
+            {HERO_ROLES.map((name, i) => (
+              <span
+                className={`hero-role-item${i === role ? " is-on" : ""}`}
+                key={name}
+              >
+                {name}
+              </span>
+            ))}
+          </span>
+        </span>
+      </p>
       <div className="hero-flow-canvas" ref={box}>
         <div className="hero-flow-bar">
           {NAMES.map(name => (

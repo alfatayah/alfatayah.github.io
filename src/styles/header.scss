@@ -1,53 +1,3 @@
-.hero-section {
-  width: 100%;
-  min-height: 55vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  // Top padding clears the fixed navbar so the avatar never sits under it
-  padding: 128px 0 32px 0;
-  background-color: var(--color-bg);
-  position: relative;
-  overflow: hidden;
-
-  @include media("<tablet") {
-    min-height: auto;
-    padding: 104px 0 24px 0;
-  }
-}
-
-// Two columns from tablet up: copy left, workflow demo right. On phones
-// the demo stacks below the centred copy, so the heading comes first.
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 48px;
-  align-items: center;
-
-  // Tablet: equal halves, the demo's buttons need the width
-  @include media(">=tablet", "<desktop") {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
-
-  @include media("<tablet") {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-}
-
-.hero-visual {
-  width: 100%;
-  max-width: 520px;
-  justify-self: end;
-
-  @include media("<tablet") {
-    max-width: 360px;
-    margin: 28px auto 0;
-    justify-self: center;
-  }
-}
-
 // Hero entrance: CSS so the heading paints at first paint (it is the LCP
 // element) instead of waiting for hydration. Same curve/offset as before.
 @keyframes hero-rise {
@@ -85,61 +35,15 @@
   }
 }
 
-// Rotating role: four phrases stacked in one grid cell (so the line is as
-// wide as the longest phrase and never reflows). The workflow demo picks
-// which one shows.
-.hero-role {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45em;
-
-  @include media("<tablet") {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-}
-
-.hero-role-stack {
-  display: inline-grid;
-  text-align: left;
-}
-
-.hero-role-item {
-  grid-area: 1 / 1;
-  color: var(--color-black);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-
-  &.is-on {
-    opacity: 1;
-    transform: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
 .hero-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  width: 100%;
 
   @include media("<tablet") {
     align-items: center;
     text-align: center;
-  }
-
-  .hero-name {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--color-gray);
-    margin-bottom: 14px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 
   h1 {
@@ -152,8 +56,9 @@
     margin: 0 0 16px 0;
 
     @include media("<tablet") {
-      font-size: 2.25rem;
-      line-height: 1.2;
+      font-size: clamp(1.75rem, 8.6vw, 2.25rem);
+      line-height: 1.12;
+      margin-bottom: 8px;
     }
 
     @include media(">=tablet", "<desktop") {
@@ -164,13 +69,13 @@
   .hero-paragraph {
     font-size: 1.0625rem;
     line-height: 1.7;
-    color: var(--color-gray);
     margin: 0 0 28px 0;
     max-width: 480px;
 
     @include media("<tablet") {
       font-size: 0.9375rem;
-      margin-bottom: 24px;
+      line-height: 1.5;
+      margin-bottom: 14px;
     }
   }
 
@@ -201,7 +106,7 @@
 
     .btn-secondary {
       padding: 12px 28px;
-      background: transparent;
+      background: #ffffff;
       color: var(--color-black);
       font-size: 0.9375rem;
       font-weight: 600;
@@ -218,14 +123,12 @@
     }
 
     @include media("<tablet") {
-      flex-direction: column;
       justify-content: center;
-      width: 100%;
-      max-width: 300px;
+      gap: 8px;
 
       .btn-primary,
       .btn-secondary {
-        text-align: center;
+        padding: 11px 18px;
       }
     }
   }

@@ -41,7 +41,8 @@ export default {
     "and experience",
   ],
   //   Header Paragraph
-  headerParagraph: "Let's connect!",
+  headerParagraph:
+    "Eight of them are on this table. Tap one, throw one, and find the three pairs.",
 
   //Contact Email
   contactEmail: "fadhil.alfatayah@gmail.com",
