@@ -151,3 +151,25 @@ test("the figure looks towards the pointer", () => {
   assert.ok(facing(t, { x: x + 900, y }) >= 11)
   assert.equal(facing(t, { x, y: y + 100 }), 6)
 })
+
+test("on a short phone every toy starts between the copy and the buttons", () => {
+  // visible stage of an iPhone 14 and an iPhone SE, browser bars included
+  for (const [w, h, b] of [
+    [390, 599, 170],
+    [375, 500, 180],
+  ]) {
+    const t = newTable()
+    resize(t, w, h, { l: 20, t: 20, r: w - 20, b }, { l: 0, t: h, r: w, b: h })
+    for (const p of t.toys) {
+      assert.ok(p.y <= h - 72, `${h}: toy ${p.i} under the buttons (${p.y})`)
+      assert.ok(p.y - t.k * 200 >= b - 1, `${h}: toy ${p.i} on the copy`)
+    }
+    for (const a of t.toys)
+      for (const c of t.toys)
+        if (a.i < c.i)
+          assert.ok(
+            Math.hypot(a.x - c.x, (a.y - c.y) * 1.3) > t.r * 1.5,
+            `${h}: toys ${a.i} and ${c.i} overlap`
+          )
+  }
+})

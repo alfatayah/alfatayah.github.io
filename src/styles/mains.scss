@@ -1,7 +1,7 @@
 @charset "utf-8";
 @import "./include-media.scss";
-// Inter is loaded from <head> (see seo.js) with preconnect, not via @import:
-// an @import inside the stylesheet made the font CSS a render-blocking chain.
+// Inter is added to <head> by gatsby-ssr.js, not with @import or a plain <link>:
+// both hold the whole page blank until Google Fonts answers.
 
 // Atoms
 @import "./card.scss";

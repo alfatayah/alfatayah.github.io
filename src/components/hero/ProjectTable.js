@@ -409,7 +409,7 @@ const ProjectTable = ({ children, onOpenProject }) => {
         const l = phone
           ? (w - cw) / 2
           : Math.min(w - cw - 40, Math.max(w * 0.62, c.r + r * 1.9))
-        const t = phone ? h - ch - 70 : Math.max(16, (h - ch) / 2)
+        const t = phone ? Math.max(8, h - ch - 70) : Math.max(16, (h - ch) / 2)
         el.style.left = `${l}px`
         el.style.top = `${t}px`
         table.card = { l, t, r: l + cw, b: t + ch }

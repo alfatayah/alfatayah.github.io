@@ -6,19 +6,19 @@ export const LAMP = 8
 export const FIGURE = 9
 
 // Index = sprite number in static/toys (o30.webp is toy 3 at rest, o31 opened).
-// `project` is the id in yourdata.js; `at` and `phone` are start positions as
-// fractions of the stage.
+// `project` is the id in yourdata.js; `at` is the start position as fractions of
+// the stage, `phone` as fractions of the width and of the room under the copy.
 export const TOYS = [
-  { project: 1, card: "photo", at: [0.3, 0.757], phone: [0.18, 0.39] },
-  { project: 2, card: "phone", at: [0.545, 0.35], phone: [0.48, 0.435] },
-  { project: 3, card: "hanger", at: [0.7, 0.33], phone: [0.8, 0.425] },
-  { project: 4, card: "receipt", at: [0.875, 0.42], phone: [0.18, 0.575] },
-  { project: 5, card: "stamp", at: [0.6, 0.6], phone: [0.49, 0.605] },
-  { project: 6, card: "calendar", at: [0.755, 0.646], phone: [0.8, 0.58] },
-  { project: 7, card: "tag", at: [0.46, 0.889], phone: [0.27, 0.735] },
-  { project: 8, card: "case", at: [0.92, 0.834], phone: [0.73, 0.735] },
-  { label: "Lamp", at: [0.93, 0.22], phone: [0.68, 0.88] },
-  { label: "Fadhil", card: "hello", at: [0.61, 0.889], phone: [0.33, 0.885] },
+  { project: 1, card: "photo", at: [0.3, 0.757], phone: [0.18, 0] },
+  { project: 2, card: "phone", at: [0.545, 0.35], phone: [0.48, 0.1] },
+  { project: 3, card: "hanger", at: [0.7, 0.33], phone: [0.8, 0.07] },
+  { project: 4, card: "receipt", at: [0.875, 0.42], phone: [0.18, 0.36] },
+  { project: 5, card: "stamp", at: [0.6, 0.6], phone: [0.49, 0.43] },
+  { project: 6, card: "calendar", at: [0.755, 0.646], phone: [0.8, 0.37] },
+  { project: 7, card: "tag", at: [0.46, 0.889], phone: [0.27, 0.68] },
+  { project: 8, card: "case", at: [0.92, 0.834], phone: [0.73, 0.68] },
+  { label: "Lamp", at: [0.93, 0.22], phone: [0.68, 1] },
+  { label: "Fadhil", card: "hello", at: [0.61, 0.889], phone: [0.33, 1] },
 ]
 
 export const PAIRS = [
@@ -55,6 +55,7 @@ export const stacks = projects =>
   }))
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+const floor = t => t.h - (t.phone ? 72 : 16) // lowest a toy's foot may go
 
 export const newTable = () => ({
   toys: TOYS.map((_, i) => ({
@@ -78,14 +79,23 @@ export const newTable = () => ({
 })
 
 // `copy` and `bar` are the rects toys must stay clear of.
+// Where toy i lies before anyone touches it.
+const start = (t, i) => {
+  if (!t.phone) return [TOYS[i].at[0] * t.w, TOYS[i].at[1] * t.h]
+  const [fx, fy] = TOYS[i].phone
+  const top = t.copy.b + t.k * 200
+  return [fx * t.w, top + fy * (floor(t) - top)]
+}
+
 export const resize = (t, w, h, copy, bar) => {
   const first = !t.w
   const [sx, sy] = first ? [1, 1] : [w / t.w, h / t.h]
   t.w = w
   t.h = h
   t.phone = w < 768
+  // a short phone gets smaller toys, so the four rows still fit under the copy
   t.k = t.phone
-    ? Math.min(0.4, w / 960)
+    ? Math.max(0.28, Math.min(0.4, w / 960, (h - 72 - copy.b) / 950))
     : w < 1024
     ? 0.5
     : Math.min(0.74, 0.3 + w / 3600)
@@ -94,16 +104,14 @@ export const resize = (t, w, h, copy, bar) => {
   t.bar = t.phone ? null : bar
   t.home = null
   t.toys.forEach((p, i) => {
-    const [fx, fy] = TOYS[i][t.phone ? "phone" : "at"]
-    p.x = first ? fx * w : p.x * sx
-    p.y = first ? fy * h : p.y * sy
+    const [x, y] = start(t, i)
+    p.x = first ? x : p.x * sx
+    p.y = first ? y : p.y * sy
   })
 }
 
 export const dropIn = t =>
   t.toys.forEach((p, i) => (p.lift = 240 + i * 62 + (i % 3) * 50))
-
-const floor = t => t.h - (t.phone ? 72 : 16)
 
 export const drag = (t, p, x, y) => {
   const nx = clamp(x, t.r * 0.6, t.w - t.r * 0.6)
@@ -170,9 +178,9 @@ export const tidy = (t, rows) => {
 export const mess = (t, hop) => {
   t.goals = null
   t.toys.forEach((p, i) => {
-    const [fx, fy] = TOYS[i][t.phone ? "phone" : "at"]
-    p.vx = (fx * t.w - p.x) * 0.072
-    p.vy = (fy * t.h - p.y) * 0.072
+    const [x, y] = start(t, i)
+    p.vx = (x - p.x) * 0.072
+    p.vy = (y - p.y) * 0.072
     if (hop) p.vlift = 9 + (i % 4) * 3
   })
 }

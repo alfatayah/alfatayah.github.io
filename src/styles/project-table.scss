@@ -25,8 +25,9 @@ $table: #8fd6c4;
   user-select: none;
   -webkit-user-select: none;
 
+  // low enough for the buttons to show on a short phone without scrolling
   @include media("<tablet") {
-    min-height: 680px;
+    min-height: 500px;
   }
 }
 
@@ -332,7 +333,11 @@ $table: #8fd6c4;
       height: 130px;
     }
 
-    // small phones: leave room above the card for the toy itself
+    // short or small phones: leave room above the card for the toy itself
+    @media (max-width: 767px) and (max-height: 700px) {
+      height: 96px;
+    }
+
     @media (max-width: 359px) {
       height: 84px;
     }
