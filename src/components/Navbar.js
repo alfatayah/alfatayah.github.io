@@ -1,8 +1,11 @@
-import React, { useState } from "react"
+import React, { useContext, useState } from "react"
 import scrollTo from "gatsby-plugin-smoothscroll"
+import { Lang, useT } from "./lang"
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false)
+  const t = useT()
+  const english = useContext(Lang) === "en"
 
   return (
     <nav className="navbar-container">
@@ -18,18 +21,55 @@ const Navbar = () => {
         </div>
 
         <div className={`links-wrapper${menuOpen ? " open" : ""}`}>
-          <button onClick={() => { scrollTo("#work"); setMenuOpen(false) }}>Work</button>
-          <button onClick={() => { scrollTo("#about"); setMenuOpen(false) }}>About</button>
-          <a href="/daily-log/" onClick={() => setMenuOpen(false)}>Daily Log</a>
-          <button onClick={() => { scrollTo("#contact"); setMenuOpen(false) }} className="nav-cta">
-            Contact
+          <button
+            onClick={() => {
+              scrollTo("#work")
+              setMenuOpen(false)
+            }}
+          >
+            {t("Work")}
+          </button>
+          <button
+            onClick={() => {
+              scrollTo("#services")
+              setMenuOpen(false)
+            }}
+          >
+            {t("Services")}
+          </button>
+          <button
+            onClick={() => {
+              scrollTo("#about")
+              setMenuOpen(false)
+            }}
+          >
+            {t("About")}
+          </button>
+          <a href="/daily-log/" onClick={() => setMenuOpen(false)}>
+            {t("Daily Log")}
+          </a>
+          <a
+            href={english ? "/id/" : "/"}
+            hrefLang={english ? "id" : "en"}
+            lang={english ? "id" : "en"}
+          >
+            {english ? "Indonesia" : "English"}
+          </a>
+          <button
+            onClick={() => {
+              scrollTo("#contact")
+              setMenuOpen(false)
+            }}
+            className="nav-cta"
+          >
+            {t("Contact")}
           </button>
         </div>
 
         <button
           className={`hamburger${menuOpen ? " is-active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
+          aria-label={t("Toggle menu")}
         >
           <span />
           <span />

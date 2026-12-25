@@ -1,0 +1,49 @@
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+
+  @include media("<tablet") {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+}
+
+.service {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 24px;
+
+  @include media("<tablet") {
+    padding: 20px;
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  p {
+    font-size: 0.9375rem;
+    color: var(--color-gray);
+  }
+
+  .service-proof {
+    margin-top: 10px;
+  }
+
+  button {
+    background: none;
+    border: none;
+    padding: 6px 0;
+    margin-right: 14px;
+    font: 600 0.9375rem var(--font-main);
+    color: var(--color-black);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+}

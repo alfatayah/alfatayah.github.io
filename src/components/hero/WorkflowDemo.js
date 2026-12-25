@@ -29,6 +29,7 @@ import {
   wirePath,
 } from "./workflowScene.mjs"
 import { HERO_ROLES, ROLE_LEAD, rolesSentence } from "./heroRoles.mjs"
+import { useT } from "../lang"
 
 const ICONS = {
   chat: "M-8-7H8V4H-1L-5 8V4H-8Z",
@@ -295,6 +296,7 @@ const Scene = ({ sim, wide, held, control }) => {
 // The first frame is server-rendered in both layouts (CSS shows one), so the
 // section paints complete before React hydrates.
 const WorkflowDemo = () => {
+  const t = useT()
   const simRef = useRef(null)
   if (!simRef.current) simRef.current = newSim()
   const sim = simRef.current
@@ -452,16 +454,16 @@ const WorkflowDemo = () => {
       {/* The role follows the demo; screen readers get one stable sentence
         instead of the changing phrases. */}
       <p className="hero-name">
-        <span className="visually-hidden">{rolesSentence()}</span>
+        <span className="visually-hidden">{t(rolesSentence())}</span>
         <span className="hero-role" aria-hidden="true">
-          <span className="hero-role-lead">{ROLE_LEAD}</span>
+          <span className="hero-role-lead">{t(ROLE_LEAD)}</span>
           <span className="hero-role-stack">
             {HERO_ROLES.map((name, i) => (
               <span
                 className={`hero-role-item${i === role ? " is-on" : ""}`}
                 key={name}
               >
-                {name}
+                {t(name)}
               </span>
             ))}
           </span>
@@ -485,7 +487,7 @@ const WorkflowDemo = () => {
             className="hero-flow-btn hero-flow-run"
             onClick={() => act(() => toggle(sim, still.current))}
           >
-            {sim.playing ? "❚❚ Pause" : "▶ Run"}
+            {sim.playing ? "❚❚" : "▶"} {t(sim.playing ? "Pause" : "Run")}
           </button>
         </div>
         {layouts.map(isWide => (
@@ -500,10 +502,10 @@ const WorkflowDemo = () => {
       </div>
       <p className="hero-flow-hint">
         <span className="hero-flow-wide">
-          Click a step to swap the service, or drag it around.
+          {t("Click a step to swap the service, or drag it around.")}
         </span>
         <span className="hero-flow-tall">
-          Tap any step to swap the service.
+          {t("Tap any step to swap the service.")}
         </span>
       </p>
     </div>

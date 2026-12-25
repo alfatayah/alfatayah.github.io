@@ -9,6 +9,7 @@ import { motion, AnimatePresence, MotionConfig } from "framer-motion"
 import scrollTo from "gatsby-plugin-smoothscroll"
 import Card, { MORPH } from "./atoms/Card"
 import data from "../yourdata"
+import { useT } from "./lang"
 
 const gridVariants = {
   hidden: { opacity: 0 },
@@ -48,6 +49,8 @@ const MODAL_ONLY = {
 
 // ref.open(id) lets the project table in the hero open the same modal.
 const Work = forwardRef((_, ref) => {
+  const t = useT()
+  const [all, setAll] = useState(false)
   const [selectedProject, setSelectedProject] = useState(null)
 
   const dialog = useRef(null)
@@ -102,11 +105,12 @@ const Work = forwardRef((_, ref) => {
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
-            <span className="work-label">Selected Projects</span>
-            <h2 className="section-heading work-title">Work</h2>
+            <span className="work-label">{t("Selected Projects")}</span>
+            <h2 className="section-heading work-title">{t("Work")}</h2>
             <p className="work-subtext">
-              A curated showcase of recent digital products, web platforms, and
-              mobile applications.
+              {t(
+                "Web platforms, mobile apps and internal systems I have worked on."
+              )}
             </p>
           </motion.div>
 
@@ -117,28 +121,44 @@ const Work = forwardRef((_, ref) => {
             whileInView="visible"
             viewport={{ once: true, margin: "-40px" }}
           >
-            {data.projects.map((project, index) => (
-              <motion.div key={project.id} variants={cardItemVariants}>
-                <Card
-                  id={project.id}
-                  heading={project.title}
-                  paragraph={project.para}
-                  imgUrl={project.imageSrc}
-                  imgWidth={project.imageWidth}
-                  imgHeight={project.imageHeight}
-                  lazy={index >= 3}
-                  tags={project.tags}
-                  projectLink={project.url}
-                  onSelect={() => open(project)}
-                />
-              </motion.div>
-            ))}
+            {data.projects
+              .slice(0, all ? undefined : 3)
+              .map((project, index) => (
+                <motion.div
+                  key={project.id}
+                  variants={cardItemVariants}
+                  // the later cards arrive after the grid's own entrance
+                  {...(index >= 3 && { initial: "hidden", animate: "visible" })}
+                >
+                  <Card
+                    id={project.id}
+                    heading={project.title}
+                    paragraph={t(project.para)}
+                    imgUrl={project.imageSrc}
+                    imgWidth={project.imageWidth}
+                    imgHeight={project.imageHeight}
+                    lazy={index >= 3}
+                    tags={project.tags}
+                    projectLink={project.url}
+                    onSelect={() => open(project)}
+                  />
+                </motion.div>
+              ))}
           </motion.div>
 
+          <button
+            type="button"
+            className="work-more"
+            aria-expanded={all}
+            onClick={() => setAll(!all)}
+          >
+            {t(all ? "Show fewer projects" : "Show all projects")}
+          </button>
+
           <div className="work-cta">
-            <p>Have a project or a role in mind?</p>
+            <p>{t("Have a project or a role in mind?")}</p>
             <button type="button" onClick={() => scrollTo("#contact")}>
-              Get in Touch
+              {t("Get in Touch")}
             </button>
           </div>
         </div>
@@ -171,7 +191,7 @@ const Work = forwardRef((_, ref) => {
                   {...MODAL_ONLY}
                   className="project-modal-close"
                   onClick={() => setSelectedProject(null)}
-                  aria-label="Close modal"
+                  aria-label={t("Close modal")}
                   autoFocus
                 >
                   ✕
@@ -190,7 +210,7 @@ const Work = forwardRef((_, ref) => {
 
                 <div className="project-modal-details">
                   <motion.span className="work-label" {...MODAL_ONLY}>
-                    Project Preview
+                    {t("Project Preview")}
                   </motion.span>
                   <motion.h3
                     className="project-modal-title"
@@ -201,7 +221,7 @@ const Work = forwardRef((_, ref) => {
                     {selectedProject.title}
                   </motion.h3>
                   <motion.p className="project-modal-desc" {...MODAL_ONLY}>
-                    {selectedProject.para}
+                    {t(selectedProject.para)}
                   </motion.p>
                   {selectedProject.tags && selectedProject.tags.length > 0 && (
                     <motion.ul className="project-modal-tags" {...MODAL_ONLY}>
@@ -218,7 +238,7 @@ const Work = forwardRef((_, ref) => {
                       rel="noopener noreferrer"
                       className="project-modal-btn"
                     >
-                      Visit Website <span className="arrow">↗</span>
+                      {t("Visit Website")} <span className="arrow">↗</span>
                     </motion.a>
                   )}
                 </div>

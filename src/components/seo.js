@@ -9,7 +9,16 @@ import React from "react"
 import PropTypes from "prop-types"
 import { Helmet } from "react-helmet"
 import { useStaticQuery, graphql } from "gatsby"
-function SEO({ description, lang, meta, title }) {
+// Only the home page exists in two languages.
+const HOME = {
+  en: { path: `/` },
+  id: {
+    path: `/id/`,
+    description: `Portofolio Fadhil Alfatayah: sistem booking, kasir, dan inventaris, aplikasi mobile, serta otomasi dengan n8n dan AI.`,
+  },
+}
+
+function SEO({ description, lang, meta, title, home }) {
   const { site } = useStaticQuery(
     graphql`
       query {
@@ -25,7 +34,9 @@ function SEO({ description, lang, meta, title }) {
     `
   )
 
-  const metaDescription = description || site.siteMetadata.description
+  const page = home ? HOME[lang] : {}
+  const metaDescription =
+    description || page.description || site.siteMetadata.description
   const defaultTitle = site.siteMetadata?.title
   const siteUrl = site.siteMetadata?.siteUrl || ``
   const ogImage = `${siteUrl}/og-image.png`
@@ -47,6 +58,13 @@ function SEO({ description, lang, meta, title }) {
           href: `https://fonts.gstatic.com`,
           crossOrigin: `anonymous`,
         },
+        ...(home
+          ? [
+              { rel: `canonical`, href: siteUrl + page.path },
+              { rel: `alternate`, hrefLang: `en`, href: `${siteUrl}/` },
+              { rel: `alternate`, hrefLang: `id`, href: `${siteUrl}/id/` },
+            ]
+          : []),
       ]}
       meta={[
         {
@@ -67,7 +85,7 @@ function SEO({ description, lang, meta, title }) {
         },
         {
           property: `og:url`,
-          content: siteUrl,
+          content: siteUrl + (page.path || ``),
         },
         {
           property: `og:image`,
@@ -114,6 +132,7 @@ SEO.defaultProps = {
 
 SEO.propTypes = {
   description: PropTypes.string,
+  home: PropTypes.bool,
   lang: PropTypes.string,
   meta: PropTypes.arrayOf(PropTypes.object),
   title: PropTypes.string,

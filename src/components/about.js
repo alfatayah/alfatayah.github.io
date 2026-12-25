@@ -2,8 +2,10 @@ import React from "react"
 import { motion } from "framer-motion"
 import data from "../yourdata"
 import EyeFace from "./atoms/EyeFace"
+import { useT } from "./lang"
 
 const About = () => {
+  const t = useT()
   return (
     <section className="section" id="about">
       <div className="container">
@@ -15,9 +17,9 @@ const About = () => {
           transition={{ duration: 0.6, ease: [0.215, 0.61, 0.355, 1] }}
         >
           <div className="about-text-col">
-            <p className="about-label">About Me</p>
-            <h2 className="about-heading">Hi, I'm {data.name}</h2>
-            <p className="about-text">{data.aboutText}</p>
+            <p className="about-label">{t("About Me")}</p>
+            <h2 className="about-heading">{t("Hi, I'm Fadhil")}</h2>
+            <p className="about-text">{t(data.aboutText)}</p>
           </div>
           <div className="about-face-col">
             <div className="about-face">

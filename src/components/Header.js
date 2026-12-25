@@ -3,6 +3,7 @@ import { motion } from "framer-motion"
 import data from "../yourdata"
 import scrollTo from "gatsby-plugin-smoothscroll"
 import ProjectTable from "./hero/ProjectTable"
+import { useT } from "./lang"
 
 // React removes the whole page when a component throws. If the table fails on
 // some browser, only the table goes: the copy and the rest of the site stay.
@@ -30,36 +31,41 @@ class TableBoundary extends Component {
 // heading stayed invisible until React hydrated, which made it the page's
 // LCP element at ~3.5 s. CSS starts at first paint and honours
 // prefers-reduced-motion.
-const copy = (
-  <>
-    <h1 className="hero-enter">{data.headerTitle}</h1>
-    <p className="hero-paragraph hero-enter">{data.headerParagraph}</p>
-    <div className="hero-cta-group hero-enter">
-      <motion.button
-        className="btn-primary"
-        onClick={() => scrollTo("#work")}
-        whileHover={{ scale: 1.04, y: -2 }}
-        whileTap={{ scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
-      >
-        View Work
-      </motion.button>
-      <motion.button
-        className="btn-secondary"
-        onClick={() => scrollTo("#contact")}
-        whileHover={{ scale: 1.04, y: -2 }}
-        whileTap={{ scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
-      >
-        Get in Touch
-      </motion.button>
-    </div>
-  </>
-)
+const Copy = () => {
+  const t = useT()
+  return (
+    <>
+      <h1 className="hero-enter">{t(data.headerTitle)}</h1>
+      <p className="hero-paragraph hero-enter">{t(data.headerParagraph)}</p>
+      <div className="hero-cta-group hero-enter">
+        <motion.button
+          className="btn-primary"
+          onClick={() => scrollTo("#work")}
+          whileHover={{ scale: 1.04, y: -2 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ type: "spring", stiffness: 400, damping: 17 }}
+        >
+          {t("View Work")}
+        </motion.button>
+        <motion.button
+          className="btn-secondary"
+          onClick={() => scrollTo("#contact")}
+          whileHover={{ scale: 1.04, y: -2 }}
+          whileTap={{ scale: 0.97 }}
+          transition={{ type: "spring", stiffness: 400, damping: 17 }}
+        >
+          {t("Get in Touch")}
+        </motion.button>
+      </div>
+    </>
+  )
+}
 
 const Header = ({ onOpenProject }) => (
-  <TableBoundary copy={copy}>
-    <ProjectTable onOpenProject={onOpenProject}>{copy}</ProjectTable>
+  <TableBoundary copy={<Copy />}>
+    <ProjectTable onOpenProject={onOpenProject}>
+      <Copy />
+    </ProjectTable>
   </TableBoundary>
 )
 

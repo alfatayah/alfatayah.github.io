@@ -51,6 +51,7 @@ export default {
   // End Header Details -----------------------
 
   // Work Section ------------------------
+  // The first three show at once, the rest behind "Show all projects".
   projects: [
     {
       id: 1,
@@ -72,6 +73,16 @@ export default {
       imageHeight: 643,
       // url:
       //   "",
+    },
+    {
+      id: 7,
+      title: "ITAM",
+      tags: ["Laravel", "MySQL"],
+      para: "An IT asset management system that tracks company assets, assignments, maintenance and lifecycle in one place.",
+      imageSrc: itamCover,
+      imageWidth: 1280,
+      imageHeight: 800,
+      // url: "",
     },
     {
       id: 3,
@@ -114,16 +125,6 @@ export default {
       // url: "",
     },
     {
-      id: 7,
-      title: "ITAM",
-      tags: ["Laravel", "MySQL"],
-      para: "An IT asset management system that tracks company assets, assignments, maintenance and lifecycle in one place.",
-      imageSrc: itamCover,
-      imageWidth: 1280,
-      imageHeight: 800,
-      // url: "",
-    },
-    {
       id: 8,
       title: "Camventory",
       tags: ["React Native", "Express", "MongoDB"],
@@ -142,6 +143,29 @@ export default {
     "I'm a full-stack developer. I build booking, point-of-sale and inventory systems with Laravel, React and React Native, and automate repetitive work with n8n and AI agents.",
 
   //   End About Section ---------------------
+
+  // Services: `projects` are the ids shown as examples ----
+  services: [
+    {
+      title: "Booking and rental systems",
+      text: "Customers book online. You see orders, availability and payments in one place.",
+      projects: [1, 6, 3],
+    },
+    {
+      title: "Point of sale and inventory",
+      text: "Record sales and payments, and know what is in stock, rented out or due back.",
+      projects: [4, 8, 7],
+    },
+    {
+      title: "Mobile apps",
+      text: "Apps for your customers or your team, connected to the system you already have.",
+      projects: [2, 8],
+    },
+    {
+      title: "Workflow automation",
+      text: "Connect chat, forms and schedules to your system with n8n and AI, so nobody copies data by hand.",
+    },
+  ],
 
   // Skills Section ---------------
 

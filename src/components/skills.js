@@ -3,8 +3,10 @@ import { motion, useReducedMotion } from "framer-motion"
 import data from "../yourdata"
 import { gridVariants, itemVariants, skillCustom } from "./skillsMotion.mjs"
 import WorkflowDemo from "./hero/WorkflowDemo"
+import { useT } from "./lang"
 
 const Skills = () => {
+  const t = useT()
   const reduce = useReducedMotion()
   return (
     <section className="section skills-section" id="skill">
@@ -17,7 +19,7 @@ const Skills = () => {
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.5 }}
           >
-            <h2 className="section-heading">Skills</h2>
+            <h2 className="section-heading">{t("Skills")}</h2>
           </motion.div>
 
           <WorkflowDemo />

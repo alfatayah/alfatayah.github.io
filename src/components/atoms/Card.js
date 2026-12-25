@@ -1,5 +1,6 @@
 import React, { useState } from "react"
 import { motion } from "framer-motion"
+import { useT } from "../lang"
 
 // Shared by the card and the modal it morphs into (matching layoutIds), so
 // opening and closing move alike. Radii of morphing elements are inline
@@ -18,6 +19,7 @@ const Card = ({
   projectLink,
   onSelect,
 }) => {
+  const t = useT()
   // On its way back from the modal the card crosses its neighbours.
   const [morphing, setMorphing] = useState(false)
 
@@ -75,7 +77,7 @@ const Card = ({
         )}
         <div className="card-footer">
           <span className="card-link">
-            Explore Project <span className="arrow">↗</span>
+            {t("Explore Project")} <span className="arrow">↗</span>
           </span>
         </div>
       </div>

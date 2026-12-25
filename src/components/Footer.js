@@ -1,8 +1,10 @@
 import React from "react"
 import { motion } from "framer-motion"
 import data from "../yourdata"
+import { useT } from "./lang"
 
 const Footer = () => {
+  const t = useT()
   return (
     <section className="section footer-section" id="contact">
       <div className="container">
@@ -13,8 +15,8 @@ const Footer = () => {
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
-          <h2 className="footer-heading">Get in Touch</h2>
-          <p className="footer-subheading">{data.contactSubHeading}</p>
+          <h2 className="footer-heading">{t("Get in Touch")}</h2>
+          <p className="footer-subheading">{t(data.contactSubHeading)}</p>
 
           <motion.a
             className="email-cta-btn"

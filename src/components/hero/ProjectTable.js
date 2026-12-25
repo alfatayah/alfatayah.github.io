@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react"
 import scrollTo from "gatsby-plugin-smoothscroll"
 import data from "../../yourdata"
+import { useT } from "../lang"
 import {
   FIGURE,
   LAMP,
@@ -42,21 +43,19 @@ const useBrowserLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect
 
 const CardBody = ({ i, onOpenProject }) => {
+  const t = useT()
   const project = projectOf(i)
   if (!project)
     return (
       <>
-        <h2 id="table-card-title">Hi, I'm Fadhil</h2>
-        <p>
-          I specialize in mobile and web development using modern frameworks
-          such as React Native, React, Express, and Laravel.
-        </p>
+        <h2 id="table-card-title">{t("Hi, I'm Fadhil")}</h2>
+        <p>{t(data.aboutText)}</p>
         <button
           type="button"
           className="table-btn is-dark"
           onClick={() => scrollTo("#contact")}
         >
-          Get in Touch
+          {t("Get in Touch")}
         </button>
       </>
     )
@@ -65,7 +64,7 @@ const CardBody = ({ i, onOpenProject }) => {
     <>
       {!receipt && <img src={project.imageSrc} alt="" />}
       <h2 id="table-card-title">{project.title}</h2>
-      <p>{project.para}</p>
+      <p>{t(project.para)}</p>
       {receipt ? (
         <ul>
           {project.tags.map(tag => (
@@ -80,7 +79,7 @@ const CardBody = ({ i, onOpenProject }) => {
         className="table-btn is-dark"
         onClick={() => onOpenProject(project.id)}
       >
-        Open project
+        {t("Open project")}
       </button>
     </>
   )
@@ -90,6 +89,7 @@ const CardBody = ({ i, onOpenProject }) => {
 // DOM and stops once everything is at rest; React only renders what changes on
 // a tap (card, message, lights). `children` is the hero copy, server-rendered.
 const ProjectTable = ({ children, onOpenProject }) => {
+  const t = useT()
   const [ready, setReady] = useState(false)
   const [card, setCard] = useState(null) // toy index
   const [night, setNight] = useState(false)
@@ -539,9 +539,9 @@ const ProjectTable = ({ children, onOpenProject }) => {
     },
   })
   const label = i => {
-    if (i === LAMP) return night ? "Lamp: lights on" : "Lamp: lights off"
-    if (i === FIGURE) return "Fadhil: say hello"
-    return `${projectOf(i).title}: open its card`
+    if (i === LAMP) return t(night ? "Lamp: lights on" : "Lamp: lights off")
+    if (i === FIGURE) return t("Fadhil: say hello")
+    return `${projectOf(i).title}: ${t("open its card")}`
   }
 
   const surface = useRef(null) // where a tap on the empty table began
@@ -638,7 +638,10 @@ const ProjectTable = ({ children, onOpenProject }) => {
             style={{ top: rows[r] }}
             aria-hidden={!sorted}
           >
-            {name} <small>{toys.length} projects</small>
+            {t(name)}{" "}
+            <small>
+              {toys.length} {t("projects")}
+            </small>
           </p>
         ))}
 
@@ -655,7 +658,7 @@ const ProjectTable = ({ children, onOpenProject }) => {
               <button
                 type="button"
                 className="table-card-close"
-                aria-label="Close card"
+                aria-label={t("Close card")}
                 onClick={() => api.current.close()}
               >
                 ✕
@@ -670,7 +673,7 @@ const ProjectTable = ({ children, onOpenProject }) => {
             className="table-btn"
             onClick={() => api.current.sort()}
           >
-            {sorted ? "Mess it up" : "Tidy up"}
+            {t(sorted ? "Mess it up" : "Tidy up")}
           </button>
           <button
             type="button"
@@ -678,25 +681,25 @@ const ProjectTable = ({ children, onOpenProject }) => {
             aria-pressed={sound}
             onClick={toggleSound}
           >
-            {sound ? "Sound on" : "Sound off"}
+            {t(sound ? "Sound on" : "Sound off")}
           </button>
           <span>
-            {found} of {PAIRS.length} pairs
+            {found} {t("of")} {PAIRS.length} {t("pairs")}
           </span>
         </div>
 
         <div className="table-note" role="status">
           {note && (
             <div>
-              <strong>{note.title}</strong>
-              <p>{note.text}</p>
+              <strong>{t(note.title)}</strong>
+              <p>{t(note.text)}</p>
               {note.done && (
                 <button
                   type="button"
                   className="table-btn is-dark"
                   onClick={() => scrollTo("#contact")}
                 >
-                  Get in Touch
+                  {t("Get in Touch")}
                 </button>
               )}
             </div>
