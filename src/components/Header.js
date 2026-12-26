@@ -36,7 +36,6 @@ const Copy = () => {
   return (
     <>
       <h1 className="hero-enter">{t(data.headerTitle)}</h1>
-      <p className="hero-paragraph hero-enter">{t(data.headerParagraph)}</p>
       <div className="hero-cta-group hero-enter">
         <motion.button
           className="btn-primary"

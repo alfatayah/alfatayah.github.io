@@ -12,10 +12,7 @@ export const ID = {
   "Get in Touch": "Hubungi Saya",
 
   // hero
-  "I build web apps, mobile apps and AI automations":
-    "Saya buat aplikasi web, mobile, dan otomasi AI",
-  "Open to freelance projects and full-time roles. Eight things I've built are on this table. Tap one.":
-    "Terbuka untuk proyek freelance dan kerja full-time. Delapan hasil kerja saya ada di meja ini. Ketuk salah satu.",
+  "I solve the problem": "Saya selesaikan masalahnya",
   "Hi, I'm Fadhil": "Hai, saya Fadhil",
   "Open project": "Buka proyek",
   "Lamp: lights on": "Lampu: nyalakan",

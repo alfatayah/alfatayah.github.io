@@ -44,10 +44,7 @@ export default {
     //Line 3 For Header
     "and experience",
   ],
-  headerTitle: "I build web apps, mobile apps and AI automations",
-  //   Header Paragraph
-  headerParagraph:
-    "Open to freelance projects and full-time roles. Eight things I've built are on this table. Tap one.",
+  headerTitle: "I solve the problem",
 
   //Contact Email
   contactEmail: "fadhil.alfatayah@gmail.com",
