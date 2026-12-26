@@ -84,8 +84,8 @@ export default {
       tags: ["Laravel", "React", "MCP"],
       para: "An app for teams: Kanban boards, file storage, whiteboards and reports, with an MCP server that lets AI agents update tasks under the same permissions.",
       imageSrc: mvpCover,
-      imageWidth: 1600,
-      imageHeight: 602,
+      imageWidth: 1333,
+      imageHeight: 704,
       // url: "",
     },
     {
