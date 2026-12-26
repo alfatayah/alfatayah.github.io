@@ -533,6 +533,27 @@ $table: #ffffff;
   border-radius: 4px;
 }
 
+.is-board .table-card-paper {
+  border: 9px solid #1b1b20;
+  border-bottom: 16px solid #2f63ee;
+  border-radius: 8px;
+}
+
+.is-print .table-card-paper {
+  border-top: 26px solid #f4502f;
+  border-radius: 10px;
+}
+
+.is-chart .table-card-paper {
+  border-bottom: 14px solid #1f9d6b;
+  border-radius: 6px;
+}
+
+.is-form .table-card-paper {
+  border: 10px solid #6a5cf0;
+  border-radius: 24px;
+}
+
 .is-hello .table-card-paper {
   padding: 24px 20px 22px;
   border-radius: 22px;

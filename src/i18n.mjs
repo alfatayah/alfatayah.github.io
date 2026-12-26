@@ -13,8 +13,8 @@ export const ID = {
 
   // hero
   "I solve the problem": "Saya selesaikan masalahnya",
-  "Open to freelance projects and full-time roles. Eight things I've built are on this table. Tap one.":
-    "Terbuka untuk proyek freelance dan kerja full-time. Delapan hasil kerja saya ada di meja ini. Ketuk salah satu.",
+  "Open to freelance projects and full-time roles. Twelve things I've built are on this table. Tap one.":
+    "Terbuka untuk proyek freelance dan kerja full-time. Dua belas hasil kerja saya ada di meja ini. Ketuk salah satu.",
   "Hi, I'm Fadhil": "Hai, saya Fadhil",
   "Open project": "Buka proyek",
   "Lamp: lights on": "Lampu: nyalakan",
@@ -26,10 +26,12 @@ export const ID = {
   "Tidy up": "Rapikan",
   "Sound on": "Suara on",
   "Sound off": "Suara off",
+  project: "proyek",
   projects: "proyek",
   of: "/",
   pairs: "pasang",
-  "React and Express": "React dan Express",
+  React: "React",
+  Automation: "Otomasi",
   "Lights off": "Lampu mati",
   "Drag the lamp around.": "Geser lampunya.",
   "You found all three pairs": "Ketiga pasang sudah ketemu",

@@ -25,7 +25,7 @@ import {
 } from "./tableScene.mjs"
 
 const STEP = 1000 / 60
-const GLOWING = [1, 2, 3, 6, LAMP] // toys with something to light up at night
+const GLOWING = [1, 2, 3, 6, LAMP, 13] // toys with something to light up at night
 const ROWS = stacks(data.projects)
 const ARROWS = {
   ArrowLeft: [-7, 0],
@@ -456,8 +456,9 @@ const ProjectTable = ({ children, onOpenProject }) => {
 
     // the opened toys are only needed after a tap: fetch them on first contact
     const fetchRest = () => {
-      for (let i = 0; i <= LAMP; i++)
-        for (const kind of ["o", "h"]) new Image().src = image(`${kind}${i}1`)
+      for (const i of TOYS.keys())
+        if (i !== FIGURE)
+          for (const kind of ["o", "h"]) new Image().src = image(`${kind}${i}1`)
     }
     const el = stage.current
     el.addEventListener("pointerover", fetchRest, { once: true })
@@ -640,7 +641,7 @@ const ProjectTable = ({ children, onOpenProject }) => {
           >
             {t(name)}{" "}
             <small>
-              {toys.length} {t("projects")}
+              {toys.length} {t(toys.length === 1 ? "project" : "projects")}
             </small>
           </p>
         ))}

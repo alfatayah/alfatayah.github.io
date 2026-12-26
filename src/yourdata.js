@@ -47,7 +47,7 @@ export default {
   headerTitle: "I solve the problem",
   //   Header Paragraph
   headerParagraph:
-    "Open to freelance projects and full-time roles. Eight things I've built are on this table. Tap one.",
+    "Open to freelance projects and full-time roles. Twelve things I've built are on this table. Tap one.",
 
   //Contact Email
   contactEmail: "fadhil.alfatayah@gmail.com",

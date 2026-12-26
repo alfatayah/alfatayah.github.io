@@ -3,7 +3,6 @@ import assert from "node:assert/strict"
 import { existsSync } from "node:fs"
 import {
   FIGURE,
-  LAMP,
   PAIRS,
   TOYS,
   closeToy,
@@ -50,10 +49,11 @@ test("every toy has its images", () => {
       existsSync(new URL(`../static/toys/${n}.webp`, import.meta.url)),
       n
     )
-  for (let i = 0; i <= LAMP; i++)
-    for (const n of [`o${i}0`, `o${i}1`, `h${i}0`, `h${i}1`]) has(n)
-  for (const n of ["figure", "fh", "g1", "g2", "g3", "g6", "g8"]) has(n)
-  assert.equal(TOYS.length, 10)
+  for (const i of TOYS.keys())
+    if (i !== FIGURE)
+      for (const n of [`o${i}0`, `o${i}1`, `h${i}0`, `h${i}1`]) has(n)
+  for (const n of ["figure", "fh", "g1", "g2", "g3", "g6", "g8", "g13"]) has(n)
+  assert.equal(TOYS.length, 14)
 })
 
 test("toys drop in, come to rest and leave the heading free", () => {
@@ -103,17 +103,28 @@ test("a pair counts once, and only while one of its toys is held", () => {
 })
 
 test("toys go back to their place after a card closes", () => {
-  const t = table()
-  settle(t)
-  const before = t.toys.map(p => [p.x, p.y])
-  openToy(t, t.toys[0])
-  t.card = { l: 790, t: 100, r: 1110, b: 500 }
-  settle(t)
-  closeToy(t)
-  settle(t)
-  t.toys.forEach((p, i) =>
-    assert.ok(Math.hypot(p.x - before[i][0], p.y - before[i][1]) < 40, `${i}`)
-  )
+  const CARDS = {
+    desktop: { l: 790, t: 100, r: 1110, b: 500 },
+    tablet: { l: 460, t: 315, r: 780, b: 715 },
+    phone: { l: 35, t: 366, r: 355, b: 666 },
+  }
+  for (const size of Object.keys(SIZES))
+    for (const i of TOYS.keys()) {
+      const t = table(size)
+      settle(t)
+      const before = t.toys.map(p => [p.x, p.y])
+      openToy(t, t.toys[i])
+      t.card = CARDS[size]
+      settle(t)
+      closeToy(t)
+      settle(t)
+      t.toys.forEach((p, j) =>
+        assert.ok(
+          Math.hypot(p.x - before[j][0], p.y - before[j][1]) < 40,
+          `${size}: card ${i}, toy ${j}`
+        )
+      )
+    }
 })
 
 test("tidy sorts by the project tags, mess undoes it", () => {
@@ -122,19 +133,19 @@ test("tidy sorts by the project tags, mess undoes it", () => {
     { id: 2, tags: ["React Native", "REST API"] },
     { id: 4, tags: ["React", "Express"] },
     { id: 8, tags: ["React Native", "Express"] },
+    { id: 9, tags: ["Laravel", "React"] }, // in one row only
+    { id: 12, tags: ["n8n"] },
   ])
   assert.deepEqual(
     rows.map(r => r.toys),
-    [[0], [3], [1, 7]]
+    [[3, 10], [0], [1, 7], [13]]
   )
   const t = table()
   tidy(t, rows)
   t.goals.forEach(([x, y]) => assert.ok(x > 0 && x < t.w && y > 0 && y < t.h))
-  const full = [
-    [0, 2, 4, 6],
-    [3, 5],
-    [1, 7],
-  ].map(toys => ({ toys }))
+  const full = [[3, 5, 10, 11], [0, 2, 4, 6, 12], [1, 7], [13]].map(toys => ({
+    toys,
+  }))
   tidy(t, full)
   settle(t)
   t.toys.forEach((p, i) => assert.ok(Math.abs(p.x - t.goals[i][0]) < 4, `${i}`))

@@ -9,16 +9,20 @@ export const FIGURE = 9
 // `project` is the id in yourdata.js; `at` is the start position as fractions of
 // the stage, `phone` as fractions of the width and of the room under the copy.
 export const TOYS = [
-  { project: 1, card: "photo", at: [0.3, 0.757], phone: [0.18, 0] },
-  { project: 2, card: "phone", at: [0.545, 0.35], phone: [0.48, 0.1] },
-  { project: 3, card: "hanger", at: [0.7, 0.33], phone: [0.8, 0.07] },
-  { project: 4, card: "receipt", at: [0.875, 0.42], phone: [0.18, 0.36] },
-  { project: 5, card: "stamp", at: [0.6, 0.6], phone: [0.49, 0.43] },
-  { project: 6, card: "calendar", at: [0.755, 0.646], phone: [0.8, 0.37] },
-  { project: 7, card: "tag", at: [0.46, 0.889], phone: [0.27, 0.68] },
-  { project: 8, card: "case", at: [0.92, 0.834], phone: [0.73, 0.68] },
-  { label: "Lamp", at: [0.93, 0.22], phone: [0.68, 1] },
-  { label: "Fadhil", card: "hello", at: [0.61, 0.889], phone: [0.33, 1] },
+  { project: 1, card: "photo", at: [0.14, 0.72], phone: [0.12, 0] },
+  { project: 2, card: "phone", at: [0.56, 0.31], phone: [0.38, 0] },
+  { project: 3, card: "hanger", at: [0.7, 0.3], phone: [0.63, 0] },
+  { project: 4, card: "receipt", at: [0.84, 0.37], phone: [0.23, 0.34] },
+  { project: 5, card: "stamp", at: [0.57, 0.6], phone: [0.5, 0.33] },
+  { project: 6, card: "calendar", at: [0.7, 0.88], phone: [0.88, 0.68] },
+  { project: 7, card: "tag", at: [0.43, 0.88], phone: [0.38, 0.68] },
+  { project: 8, card: "case", at: [0.94, 0.87], phone: [0.79, 1] },
+  { label: "Lamp", at: [0.95, 0.22], phone: [0.48, 1] },
+  { label: "Fadhil", card: "hello", at: [0.565, 0.9], phone: [0.2, 1] },
+  { project: 9, card: "board", at: [0.71, 0.58], phone: [0.88, 0] },
+  { project: 10, card: "print", at: [0.86, 0.64], phone: [0.77, 0.36] },
+  { project: 11, card: "chart", at: [0.29, 0.76], phone: [0.12, 0.68] },
+  { project: 12, card: "form", at: [0.82, 0.93], phone: [0.63, 0.68] },
 ]
 
 export const PAIRS = [
@@ -40,19 +44,24 @@ export const PAIRS = [
 ]
 
 const STACKS = [
+  ["React", "React"],
   ["Laravel", "Laravel"],
-  ["React and Express", "React"],
   ["React Native", "React Native"],
+  ["Automation", "n8n"],
 ]
 
-// Rows for "Tidy up", read from the project tags.
-export const stacks = projects =>
-  STACKS.map(([name, tag]) => ({
+// Rows for "Tidy up", read from the project tags. A toy can lie in one row
+// only, so a project with two of these tags goes to the first.
+export const stacks = projects => {
+  const rowOf = toy => {
+    const tags = projects.find(p => p.id === toy.project)?.tags
+    return STACKS.findIndex(([, tag]) => tags?.includes(tag))
+  }
+  return STACKS.map(([name], r) => ({
     name,
-    toys: TOYS.flatMap((toy, i) =>
-      projects.find(p => p.id === toy.project)?.tags.includes(tag) ? [i] : []
-    ),
+    toys: TOYS.flatMap((toy, i) => (rowOf(toy) === r ? [i] : [])),
   }))
+}
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const floor = t => t.h - (t.phone ? 72 : 16) // lowest a toy's foot may go
@@ -76,6 +85,7 @@ export const newTable = () => ({
   card: null, // rect of that card
   goals: null, // targets while tidied
   home: null, // where toys go back to once a card closes
+  still: 0, // steps in a row without any movement
 })
 
 // `copy` and `bar` are the rects toys must stay clear of.
@@ -159,20 +169,20 @@ export const slam = (t, x, y) => {
 }
 
 export const rowY = (t, row) =>
-  (t.phone ? [0.24, 0.5, 0.76] : [0.29, 0.59, 0.89])[row] * t.h
+  (t.phone ? 0.21 + row * 0.2 : 0.26 + row * 0.21) * t.h
 
 export const tidy = (t, rows) => {
-  const first = t.copy.l + 320 // clear of the row labels
-  const gap = Math.min(205, (t.w - t.r * 1.6 - first) / 3)
-  const x = c => (t.phone ? t.w * (0.14 + c * 0.24) : first + c * gap)
+  const first = t.copy.l + 220 // clear of the row labels
+  const gap = Math.min(205, (t.w - t.r * 1.6 - first) / 4)
+  const x = c => (t.phone ? t.w * (0.14 + c * 0.18) : first + c * gap)
   const side = t.w * (t.phone ? 0.86 : 0.91)
   t.home = null
   t.goals = []
   rows.forEach(({ toys }, r) =>
     toys.forEach((i, c) => (t.goals[i] = [x(c), rowY(t, r)]))
   )
-  t.goals[LAMP] = [side, rowY(t, 1)]
-  t.goals[FIGURE] = [side, rowY(t, 2)]
+  t.goals[LAMP] = [side, rowY(t, 2)]
+  t.goals[FIGURE] = [side, rowY(t, 3)]
 }
 
 export const mess = (t, hop) => {
@@ -200,14 +210,13 @@ const pushOut = (t, p, rect, pad) => {
   const dx = p.x - clamp(p.x, rect.l, rect.r)
   const dy = cy - clamp(cy, rect.t, rect.b)
   const d = Math.hypot(dx, dy)
-  if (d >= pad) return false
+  if (d >= pad) return
   if (d >= 1) {
     const f = (pad - d) * 0.14
     p.vx += (dx / d) * f
     p.vy += (dy / d) * f
   } else if (rect.r - p.x < rect.b - cy) p.vx += 2.6
   else p.vy += 2.6
-  return true
 }
 
 // Where the toy stands while its card is open.
@@ -221,9 +230,7 @@ const beside = ({ card, phone, w, h, r }) => {
 }
 
 const moveToy = (t, p, on) => {
-  let busy = false
   if (p.lift > 0 || p.vlift) {
-    busy = true
     p.vlift -= 1.9
     p.lift += p.vlift
     if (p.lift <= 0) {
@@ -253,8 +260,7 @@ const moveToy = (t, p, on) => {
   p.roll += p.vx * 1.1
   p.vx *= 0.93
   p.vy *= 0.93
-  if (Math.abs(p.vx) + Math.abs(p.vy) > 0.06) busy = true
-  else p.vx = p.vy = 0
+  if (Math.abs(p.vx) + Math.abs(p.vy) <= 0.06) p.vx = p.vy = 0
 
   const [left, right] = [t.r * 0.9, t.w - t.r * 0.9]
   const [top, bottom] = [t.phone ? 100 : 155, floor(t)]
@@ -264,11 +270,10 @@ const moveToy = (t, p, on) => {
   p.y = clamp(p.y, top, bottom)
 
   if (p !== t.focus && !t.goals) {
-    if (pushOut(t, p, t.copy, t.r * (t.phone ? 1.2 : 0.62))) busy = true
-    if (t.bar && !t.home && pushOut(t, p, t.bar, t.r * 0.5)) busy = true
-    if (t.card && pushOut(t, p, t.card, t.r * 0.55)) busy = true
+    pushOut(t, p, t.copy, t.r * (t.phone ? 1.2 : 0.62))
+    if (t.bar && !t.home) pushOut(t, p, t.bar, t.r * 0.5)
+    if (t.card) pushOut(t, p, t.card, t.r * 0.55)
   }
-  return busy
 }
 
 const bump = (t, a, b, on) => {
@@ -276,15 +281,15 @@ const bump = (t, a, b, on) => {
   const story = PAIRS.some(
     ({ toys }, j) => !t.found.has(j) && toys[0] === a.i && toys[1] === b.i
   )
-  if (story && (t.held === a || t.held === b)) return false
+  if (story && (t.held === a || t.held === b)) return
   const focused = t.focus === a || t.focus === b
-  if (t.goals && !focused) return false
+  if (t.goals && !focused) return
 
   const dx = b.x - a.x || 0.1
   const dy = (b.y - a.y) * 1.3 // seen from above at an angle
   const d = Math.hypot(dx, dy)
   const overlap = t.r * 1.62 * (focused ? 1.35 : 1) - d
-  if (overlap <= 0) return false
+  if (overlap <= 0) return
   const speed = Math.hypot(a.vx - b.vx, a.vy - b.vy)
   if (speed > 7 && !a.quiet) {
     on("knock", a, speed)
@@ -299,28 +304,30 @@ const bump = (t, a, b, on) => {
     p.vx += (s * f * dx) / d
     p.vy += (s * f * dy) / d / 1.3
   }
-  return overlap > 1
 }
 
 // One 1/60 s step. `on(kind, toy, speed)` reports sounds. False = at rest.
 export const step = (t, on = () => {}) => {
-  let busy = !!t.held
+  let moved = !!t.held
   for (const p of t.toys) {
+    const { x, y, lift, scale } = p
     if (p === t.held) p.lift += (36 - p.lift) * 0.25
-    else if (moveToy(t, p, on)) busy = true
+    else moveToy(t, p, on)
     const size = p === t.focus ? (t.phone ? 1.35 : 1.4) : 1
-    if (Math.abs(size - p.scale) > 0.004) {
-      p.scale += (size - p.scale) * 0.16
-      busy = true
-    }
+    if (Math.abs(size - p.scale) > 0.004) p.scale += (size - p.scale) * 0.16
     p.quiet = Math.max(0, p.quiet - 1)
+    if (Math.hypot(p.x - x, p.y - y, p.lift - lift) > 0.05 || p.scale !== scale)
+      moved = true
   }
   const walking = t.home && !t.card && !t.goals
   if (!walking || t.focus)
     for (const a of t.toys)
-      for (const b of t.toys) if (a.i < b.i && bump(t, a, b, on)) busy = true
+      for (const b of t.toys) if (a.i < b.i) bump(t, a, b, on)
   if (t.home && !t.home.some(Boolean)) t.home = null
-  return busy
+  // A toy squeezed between a card and the edge keeps its speed but goes nowhere,
+  // so rest is read from the positions; a few steps, as a hop stops at its top.
+  t.still = moved ? 0 : t.still + 1
+  return t.still < 4
 }
 
 // Which of the 13 figure frames (0 left … 12 right) faces a point.
