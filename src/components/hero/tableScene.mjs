@@ -8,21 +8,23 @@ export const FIGURE = 9
 // Index = sprite number in static/toys (o30.webp is toy 3 at rest, o31 opened).
 // `project` is the id in yourdata.js; `at` is the start position as fractions of
 // the stage, `phone` as fractions of the width and of the room under the copy.
+// On a phone the top row holds the low toys and the bottom row the ones with a
+// small base, so neither covers the buttons above or below.
 export const TOYS = [
-  { project: 1, card: "photo", at: [0.14, 0.72], phone: [0.12, 0] },
-  { project: 2, card: "phone", at: [0.56, 0.31], phone: [0.38, 0] },
-  { project: 3, card: "hanger", at: [0.7, 0.3], phone: [0.63, 0] },
-  { project: 4, card: "receipt", at: [0.84, 0.37], phone: [0.23, 0.34] },
-  { project: 5, card: "stamp", at: [0.57, 0.6], phone: [0.5, 0.33] },
-  { project: 6, card: "calendar", at: [0.7, 0.88], phone: [0.88, 0.68] },
-  { project: 7, card: "tag", at: [0.43, 0.88], phone: [0.38, 0.68] },
-  { project: 8, card: "case", at: [0.94, 0.87], phone: [0.79, 1] },
-  { label: "Lamp", at: [0.95, 0.22], phone: [0.48, 1] },
-  { label: "Fadhil", card: "hello", at: [0.565, 0.9], phone: [0.2, 1] },
-  { project: 9, card: "board", at: [0.71, 0.58], phone: [0.88, 0] },
-  { project: 10, card: "print", at: [0.86, 0.64], phone: [0.77, 0.36] },
-  { project: 11, card: "chart", at: [0.29, 0.76], phone: [0.12, 0.68] },
-  { project: 12, card: "form", at: [0.82, 0.93], phone: [0.63, 0.68] },
+  { project: 1, card: "photo", at: [0.14, 0.72], phone: [0.145, 0] },
+  { project: 2, card: "phone", at: [0.56, 0.31], phone: [0.145, 2 / 3] },
+  { project: 3, card: "hanger", at: [0.7, 0.3], phone: [0.38, 2 / 3] },
+  { project: 4, card: "receipt", at: [0.84, 0.37], phone: [0.38, 0] },
+  { project: 5, card: "stamp", at: [0.57, 0.6], phone: [0.5, 1] },
+  { project: 6, card: "calendar", at: [0.7, 0.88], phone: [0.855, 0] },
+  { project: 7, card: "tag", at: [0.43, 0.88], phone: [0.22, 1 / 3] },
+  { project: 8, card: "case", at: [0.94, 0.87], phone: [0.78, 1 / 3] },
+  { label: "Lamp", at: [0.95, 0.22], phone: [0.78, 1] },
+  { label: "Fadhil", card: "hello", at: [0.565, 0.9], phone: [0.22, 1] },
+  { project: 9, card: "board", at: [0.71, 0.58], phone: [0.62, 0] },
+  { project: 10, card: "print", at: [0.86, 0.64], phone: [0.855, 2 / 3] },
+  { project: 11, card: "chart", at: [0.29, 0.76], phone: [0.62, 2 / 3] },
+  { project: 12, card: "form", at: [0.82, 0.93], phone: [0.5, 1 / 3] },
 ]
 
 export const PAIRS = [
@@ -94,7 +96,7 @@ const start = (t, i) => {
   if (!t.phone) return [TOYS[i].at[0] * t.w, TOYS[i].at[1] * t.h]
   const [fx, fy] = TOYS[i].phone
   const top = t.copy.b + t.k * 200
-  return [fx * t.w, top + fy * (floor(t) - top)]
+  return [fx * t.w, top + fy * (floor(t) - 8 - top)]
 }
 
 export const resize = (t, w, h, copy, bar) => {
@@ -105,7 +107,7 @@ export const resize = (t, w, h, copy, bar) => {
   t.phone = w < 768
   // a short phone gets smaller toys, so the four rows still fit under the copy
   t.k = t.phone
-    ? Math.max(0.28, Math.min(0.4, w / 960, (h - 72 - copy.b) / 950))
+    ? Math.max(0.24, Math.min(0.32, w / 1200, (h - 72 - copy.b) / 1150))
     : w < 1024
     ? 0.5
     : Math.min(0.74, 0.3 + w / 3600)
@@ -272,7 +274,8 @@ const moveToy = (t, p, on) => {
   if (p !== t.focus && !t.goals) {
     pushOut(t, p, t.copy, t.r * (t.phone ? 1.2 : 0.62))
     if (t.bar && !t.home) pushOut(t, p, t.bar, t.r * 0.5)
-    if (t.card) pushOut(t, p, t.card, t.r * 0.55)
+    // a phone card is nearly as wide as the table: toys stay behind it
+    if (t.card && !t.phone) pushOut(t, p, t.card, t.r * 0.55)
   }
 }
 
