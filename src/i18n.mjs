@@ -92,8 +92,16 @@ export const ID = {
     "Sistem booking berbasis web untuk produk sewa Nusa Kamera.",
   "An IT asset management system that tracks company assets, assignments, maintenance and lifecycle in one place.":
     "Sistem manajemen aset IT untuk memantau aset perusahaan, pemakainya, perawatan, dan masa pakainya di satu tempat.",
-  "An inventory app that tracks camera gear stock, availability, rentals and returns.":
-    "Aplikasi inventaris untuk memantau stok, ketersediaan, sewa, dan pengembalian alat kamera.",
+  "An inventory and rental system for camera gear: stock, reservations, check-out and returns, branches and sales reports in one place.":
+    "Sistem inventaris dan rental alat kamera: stok, reservasi, pengambilan dan pengembalian, cabang, serta laporan penjualan di satu tempat.",
+  "An app for teams: Kanban boards, file storage, whiteboards and reports, with an MCP server that lets AI agents update tasks under the same permissions.":
+    "Aplikasi untuk tim: papan Kanban, penyimpanan file, whiteboard, dan laporan, dengan server MCP agar agen AI bisa memperbarui tugas dengan hak akses yang sama.",
+  "An online store for 3D-printed camera accessories: customers preview a custom name in 3D, order without an account and track the order. In progress.":
+    "Toko online aksesoris kamera cetak 3D: pelanggan melihat pratinjau nama custom dalam 3D, memesan tanpa akun, dan melacak pesanan. Masih dikembangkan.",
+  "A web app that shows investors who owns Indonesian listed companies, how holdings change each month and which companies are connected. In progress.":
+    "Aplikasi web yang menunjukkan siapa pemilik emiten Indonesia, perubahan kepemilikan tiap bulan, dan keterkaitan antarperusahaan. Masih dikembangkan.",
+  "An automation that processes new customer form responses from Google Sheets, with a Discord bot to check and edit records. In progress.":
+    "Otomasi yang memproses isian formulir pelanggan baru dari Google Sheets, dengan bot Discord untuk mengecek dan mengubah data. Masih dikembangkan.",
 
   // skills
   Skills: "Keahlian",

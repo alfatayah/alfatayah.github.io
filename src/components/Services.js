@@ -15,7 +15,7 @@ const Services = ({ onOpenProject }) => {
               <h3>{t(service.title)}</h3>
               <p>{t(service.text)}</p>
               <p className="service-proof">
-                {service.projects ? (
+                {service.projects && (
                   <>
                     {t("Example:")}{" "}
                     {service.projects.map(id => (
@@ -28,7 +28,8 @@ const Services = ({ onOpenProject }) => {
                       </button>
                     ))}
                   </>
-                ) : (
+                )}
+                {service.demo && (
                   <button type="button" onClick={() => scrollTo("#skill")}>
                     {t("Try the demo")}
                   </button>

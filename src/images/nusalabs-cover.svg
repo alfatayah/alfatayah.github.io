@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="800" fill="#fff4ea"/>
+  <rect x="80" y="70" width="1120" height="660" rx="20" fill="#fff" stroke="#f3dcc6"/>
+  <text x="112" y="122" fill="#1c1917" font-size="26" font-weight="700">Nusalabs</text>
+  <g fill="#78716c" font-size="16"><text x="884" y="119">Catalog</text><text x="974" y="119">Track order</text><text x="1098" y="119">Cart</text></g>
+  <path d="M80 146H1200" stroke="#f3dcc6"/>
+  <rect x="112" y="178" width="560" height="520" rx="16" fill="#fdf8f3" stroke="#f3dcc6"/>
+  <g stroke="#f0e2d3" stroke-width="2"><path d="M152 610H632M172 580H612M192 554H592M392 540V640M272 540L212 640M512 540L572 640"/></g>
+  <ellipse cx="392" cy="592" rx="120" ry="20" fill="#eadbcb"/>
+  <path d="M312 290v280a80 24 0 0 0 160 0V290z" fill="#f97316"/>
+  <path d="M432 311v282a80 24 0 0 0 40-23V290z" fill="#d95d0a"/>
+  <ellipse cx="392" cy="290" rx="80" ry="24" fill="#fdba74"/><ellipse cx="392" cy="290" rx="46" ry="13" fill="#9a3f06"/>
+  <text transform="translate(382 452) rotate(-90)" fill="#fff" font-size="34" font-weight="800" letter-spacing="2" text-anchor="middle">YOUR NAME</text>
+  <path d="M520 250a150 60 0 0 1 40 90" fill="none" stroke="#a8a29e" stroke-width="5" stroke-linecap="round"/><path d="M546 332l15 14 11-17" fill="none" stroke="#a8a29e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="712" y="216" fill="#1c1917" font-size="30" font-weight="700">Mic handle</text>
+  <rect x="712" y="238" width="300" height="12" rx="6" fill="#e7e5e4"/><rect x="712" y="262" width="240" height="12" rx="6" fill="#e7e5e4"/>
+  <text x="712" y="322" fill="#57534e" font-size="16" font-weight="600">Custom name</text>
+  <rect x="712" y="336" width="456" height="54" rx="10" fill="#fff" stroke="#f97316" stroke-width="3"/><text x="732" y="370" fill="#1c1917" font-size="18">YOUR NAME</text>
+  <text x="712" y="432" fill="#57534e" font-size="16" font-weight="600">Color</text>
+  <circle cx="730" cy="466" r="18" fill="#f97316" stroke="#1c1917" stroke-width="3"/><circle cx="780" cy="466" r="18" fill="#1c1917"/><circle cx="830" cy="466" r="18" fill="#2563eb"/><circle cx="880" cy="466" r="18" fill="#16a34a"/>
+  <rect x="712" y="512" width="456" height="58" rx="12" fill="#1c1917"/><text x="940" y="548" fill="#fff" font-size="18" font-weight="600" text-anchor="middle">Order</text>
+  <path d="M730 624H1150" stroke="#e7e5e4" stroke-width="5"/><path d="M730 624H940" stroke="#f97316" stroke-width="5"/>
+  <circle cx="730" cy="624" r="11" fill="#f97316"/><circle cx="940" cy="624" r="11" fill="#f97316"/><circle cx="1150" cy="624" r="11" fill="#d6d3d1"/>
+  <g fill="#57534e" font-size="15"><text x="712" y="664">Received</text><text x="940" y="664" text-anchor="middle">Printing</text><text x="1168" y="664" text-anchor="end">Shipped</text></g>
+</svg>

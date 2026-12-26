@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <rect width="1280" height="800" fill="#fdf1f4"/>
+  <rect x="80" y="70" width="1120" height="660" rx="20" fill="#fff" stroke="#f3d6de"/>
+  <text x="112" y="126" fill="#27151b" font-size="26" font-weight="700">Customer data workflow</text>
+  <path d="M80 158H1200" stroke="#f3d6de"/>
+  <g fill="none" stroke="#d9a9b7" stroke-width="5"><path d="M332 330H474M694 330H836M584 420V520"/></g>
+  <g fill="#d9a9b7"><circle cx="332" cy="330" r="9"/><circle cx="474" cy="330" r="9"/><circle cx="694" cy="330" r="9"/><circle cx="836" cy="330" r="9"/><circle cx="584" cy="420" r="9"/><circle cx="584" cy="520" r="9"/></g>
+  <g fill="#fff" stroke-width="4"><rect x="112" y="240" width="220" height="180" rx="20" stroke="#16a34a"/><rect x="474" y="240" width="220" height="180" rx="20" stroke="#ea4b71"/><rect x="836" y="240" width="332" height="180" rx="20" stroke="#27151b"/><rect x="394" y="520" width="774" height="170" rx="20" stroke="#5865f2"/></g>
+  <rect x="190" y="268" width="64" height="70" rx="8" fill="#16a34a"/><path d="M202 290h40M202 306h40M202 322h40M222 282v48" stroke="#fff" stroke-width="4"/>
+  <g fill="none" stroke="#ea4b71" stroke-width="7"><circle cx="550" cy="304" r="13"/><circle cx="618" cy="280" r="13"/><circle cx="618" cy="328" r="13"/><path d="M563 300L605 285M563 308L605 323"/></g>
+  <g fill="#27151b" font-size="18" font-weight="600" text-anchor="middle"><text x="222" y="374">New form row</text><text x="584" y="374">n8n workflow</text></g>
+  <g fill="#8d6f78" font-size="15" text-anchor="middle"><text x="222" y="398">Google Sheets</text><text x="584" y="398">Runs on each new row</text></g>
+  <text x="862" y="280" fill="#27151b" font-size="18" font-weight="600">Customer records</text>
+  <g fill="#f0e3e7"><rect x="862" y="304" width="110" height="12" rx="6"/><rect x="990" y="304" width="80" height="12" rx="6"/><rect x="862" y="340" width="90" height="12" rx="6"/><rect x="990" y="340" width="100" height="12" rx="6"/><rect x="862" y="376" width="120" height="12" rx="6"/><rect x="990" y="376" width="70" height="12" rx="6"/></g>
+  <g fill="#a7f3d0"><rect x="1106" y="300" width="40" height="20" rx="10"/><rect x="1106" y="336" width="40" height="20" rx="10"/><rect x="1106" y="372" width="40" height="20" rx="10"/></g>
+  <text x="422" y="560" fill="#5865f2" font-size="18" font-weight="600">Discord bot</text>
+  <rect x="422" y="580" width="330" height="44" rx="12" fill="#eef0ff"/><text x="440" y="608" fill="#27151b" font-size="16">Update this customer's address</text>
+  <rect x="812" y="626" width="330" height="44" rx="12" fill="#5865f2"/><text x="830" y="654" fill="#fff" font-size="16">Record updated</text>
+</svg>

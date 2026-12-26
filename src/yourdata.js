@@ -10,7 +10,11 @@ import laravelIcon from "./images/laravel.svg"
 
 // Project covers
 import itamCover from "./images/itam-cover.svg"
-import camventoryCover from "./images/camventory-cover.svg"
+import camventoryCover from "./images/projects/camventory.jpg"
+import mvpCover from "./images/projects/mvp.jpg"
+import nusalabsCover from "./images/nusalabs-cover.svg"
+import idxrayCover from "./images/idxray-cover.svg"
+import automationCover from "./images/customer-automation-cover.svg"
 
 // Social Icon
 import githubIcon from "./images/github.svg"
@@ -75,11 +79,61 @@ export default {
       //   "",
     },
     {
+      id: 9,
+      title: "MVP",
+      tags: ["Laravel", "React", "MCP"],
+      para: "An app for teams: Kanban boards, file storage, whiteboards and reports, with an MCP server that lets AI agents update tasks under the same permissions.",
+      imageSrc: mvpCover,
+      imageWidth: 1600,
+      imageHeight: 602,
+      // url: "",
+    },
+    {
+      id: 10,
+      title: "Nusalabs Store",
+      tags: ["Rust", "React"],
+      para: "An online store for 3D-printed camera accessories: customers preview a custom name in 3D, order without an account and track the order. In progress.",
+      imageSrc: nusalabsCover,
+      imageWidth: 1280,
+      imageHeight: 800,
+      // url: "",
+    },
+    {
+      id: 8,
+      title: "Camventory",
+      tags: ["React Native", "Express", "MongoDB"],
+      para: "An inventory and rental system for camera gear: stock, reservations, check-out and returns, branches and sales reports in one place.",
+      imageSrc: camventoryCover,
+      imageWidth: 1600,
+      imageHeight: 760,
+      // url: "",
+    },
+    {
+      id: 11,
+      title: "IdxRay",
+      tags: ["Laravel", "D3.js"],
+      para: "A web app that shows investors who owns Indonesian listed companies, how holdings change each month and which companies are connected. In progress.",
+      imageSrc: idxrayCover,
+      imageWidth: 1280,
+      imageHeight: 800,
+      // url: "",
+    },
+    {
       id: 7,
       title: "ITAM",
       tags: ["Laravel", "MySQL"],
       para: "An IT asset management system that tracks company assets, assignments, maintenance and lifecycle in one place.",
       imageSrc: itamCover,
+      imageWidth: 1280,
+      imageHeight: 800,
+      // url: "",
+    },
+    {
+      id: 12,
+      title: "Customer Data Automation",
+      tags: ["n8n", "Discord"],
+      para: "An automation that processes new customer form responses from Google Sheets, with a Discord bot to check and edit records. In progress.",
+      imageSrc: automationCover,
       imageWidth: 1280,
       imageHeight: 800,
       // url: "",
@@ -105,16 +159,6 @@ export default {
       // url: "",
     },
     {
-      id: 5,
-      title: "Global Agro Coco",
-      tags: ["Laravel", "Landing Page"],
-      para: "A landing page that presents PT Global Agro Coco and its products to buyers.",
-      imageSrc: agro,
-      imageWidth: 1600,
-      imageHeight: 816,
-      // url: "",
-    },
-    {
       id: 6,
       title: "Booking System Nusa",
       tags: ["React", "Express", "MongoDB"],
@@ -125,13 +169,13 @@ export default {
       // url: "",
     },
     {
-      id: 8,
-      title: "Camventory",
-      tags: ["React Native", "Express", "MongoDB"],
-      para: "An inventory app that tracks camera gear stock, availability, rentals and returns.",
-      imageSrc: camventoryCover,
-      imageWidth: 1280,
-      imageHeight: 800,
+      id: 5,
+      title: "Global Agro Coco",
+      tags: ["Laravel", "Landing Page"],
+      para: "A landing page that presents PT Global Agro Coco and its products to buyers.",
+      imageSrc: agro,
+      imageWidth: 1600,
+      imageHeight: 816,
       // url: "",
     },
   ],
@@ -144,7 +188,7 @@ export default {
 
   //   End About Section ---------------------
 
-  // Services: `projects` are the ids shown as examples ----
+  // Services: `projects` are the ids shown as examples, `demo` links to the live demo ----
   services: [
     {
       title: "Booking and rental systems",
@@ -164,6 +208,8 @@ export default {
     {
       title: "Workflow automation",
       text: "Connect chat, forms and schedules to your system with n8n and AI, so nobody copies data by hand.",
+      projects: [12],
+      demo: true,
     },
   ],
 
