@@ -3,8 +3,8 @@
  *
  * The JSON files under data/ are written by Forme (index.json and
  * posts/{slug}.json). Title, date and excerpt are plain text and are always
- * rendered with textContent. Only the post "html" field goes through
- * innerHTML, because Forme already sanitizes it to an allowlist.
+ * rendered with textContent. The post "html" field is parsed in an inert
+ * document and rebuilt from an allowlist (copySafe), whatever wrote the file.
  *
  * The logic is in pure functions that take a document, so they can also run
  * under node with a minimal DOM stub (see module.exports at the bottom).
@@ -386,6 +386,70 @@
     article.appendChild(wrap)
   }
 
+  // Elements a post may use. Any other element keeps only its content.
+  var TAGS = /^(a|b|blockquote|br|code|div|em|h[1-6]|hr|i|img|li|ol|p|pre|s|span|strong|sub|sup|u|ul)$/
+  // Elements dropped together with their content.
+  var DROPPED = /^(iframe|math|noscript|object|script|style|svg|template)$/
+
+  // No scheme (a relative address), or one of http, https and mailto.
+  function isSafeUrl(value) {
+    var compact = value.replace(/[\u0000-\u0020]/g, "") // browsers skip these
+    return /^(https?:|mailto:)/i.test(compact) || !/^[^\/?#]*:/.test(compact)
+  }
+
+  function copyAttributes(from, to, tag) {
+    function keep(name, ok) {
+      var value = from.getAttribute(name)
+      if (value !== null && ok(value)) to.setAttribute(name, value)
+    }
+    function any() { return true }
+    function digits(v) { return /^\d+%?$/.test(v) }
+
+    // only the editor's own layout classes, such as ql-align-center
+    var classes = (from.getAttribute("class") || "").split(/\s+/).filter(function (c) {
+      return /^ql-[a-z0-9-]+$/.test(c)
+    })
+    if (classes.length) to.setAttribute("class", classes.join(" "))
+    keep("data-list", function (v) { return /^[a-z]+$/.test(v) })
+
+    if (tag === "a") {
+      keep("href", isSafeUrl)
+      keep("title", any)
+      if (from.getAttribute("target") === "_blank") to.setAttribute("target", "_blank")
+      to.setAttribute("rel", "noopener noreferrer")
+    } else if (tag === "img") {
+      keep("src", function (v) {
+        return isSafeUrl(v) || /^data:image\/(gif|jpeg|png|webp);base64,/i.test(v)
+      })
+      keep("alt", any)
+      keep("title", any)
+      keep("width", digits)
+      keep("height", digits)
+    }
+  }
+
+  // Rebuilds the children of `from` inside `to`. Nothing is moved or re-parsed:
+  // every node on the page is created here.
+  function copySafe(doc, from, to) {
+    Array.prototype.forEach.call(from.childNodes, function (node) {
+      if (node.nodeType === 3) {
+        to.appendChild(doc.createTextNode(node.nodeValue))
+        return
+      }
+      if (node.nodeType !== 1) return // comments and the like
+      var tag = node.nodeName.toLowerCase()
+      if (DROPPED.test(tag)) return
+      if (!TAGS.test(tag)) {
+        copySafe(doc, node, to)
+        return
+      }
+      var el = doc.createElement(tag)
+      copyAttributes(node, el, tag)
+      copySafe(doc, node, el)
+      to.appendChild(el)
+    })
+  }
+
   // post: {id, title, date, html}
   function renderPost(doc, container, post) {
     if (!post || typeof post.html !== "string") {
@@ -402,7 +466,8 @@
     var body = doc.createElement("div")
     body.className = "dl-body"
     body.lang = "id"
-    body.innerHTML = post.html // already sanitized by Forme (allowlist)
+    var parser = new doc.defaultView.DOMParser() // runs no script, loads nothing
+    copySafe(doc, parser.parseFromString(post.html, "text/html").body, body)
     article.appendChild(body)
     container.appendChild(article)
     enableImagePreview(doc, body)
@@ -456,6 +521,7 @@
     formatDate: formatDate,
     renderIndex: renderIndex,
     renderPost: renderPost,
+    copySafe: copySafe,
     loadIndex: loadIndex,
     loadPost: loadPost,
   }
