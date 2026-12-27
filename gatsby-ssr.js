@@ -65,7 +65,7 @@ const CHECK = String.raw`
 // stylesheet, which no browser waits for, and switched on once it has arrived;
 // until then the text shows in the system font.
 exports.onRenderBody = ({ setHeadComponents, setPostBodyComponents }) => {
-  setPostBodyComponents([<script key="analytics" src="/analytics.js" defer />])
+  setPostBodyComponents([<script key="analytics" src="/analytics.js?v=2" defer />])
   setHeadComponents([
     <script
       key="inter"
