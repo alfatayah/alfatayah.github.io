@@ -41,6 +41,7 @@ const Copy = () => {
         <motion.button
           className="btn-primary"
           onClick={() => scrollTo("#work")}
+          data-track="view_work"
           whileHover={{ scale: 1.04, y: -2 }}
           whileTap={{ scale: 0.97 }}
           transition={{ type: "spring", stiffness: 400, damping: 17 }}
@@ -50,6 +51,8 @@ const Copy = () => {
         <motion.button
           className="btn-secondary"
           onClick={() => scrollTo("#contact")}
+          data-track="contact_click"
+          data-track-label="hero"
           whileHover={{ scale: 1.04, y: -2 }}
           whileTap={{ scale: 0.97 }}
           transition={{ type: "spring", stiffness: 400, damping: 17 }}

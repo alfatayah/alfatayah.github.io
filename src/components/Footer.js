@@ -21,6 +21,7 @@ const Footer = () => {
           <motion.a
             className="email-cta-btn"
             href={`mailto:${data.contactEmail}`}
+            data-track="email_click"
             whileHover={{ scale: 1.04, y: -2 }}
             whileTap={{ scale: 0.97 }}
             transition={{ type: "spring", stiffness: 400, damping: 17 }}
@@ -33,6 +34,8 @@ const Footer = () => {
               <motion.a
                 key={i}
                 href={socialLink.url}
+                data-track="social_click"
+                data-track-label={socialLink.name}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-card"

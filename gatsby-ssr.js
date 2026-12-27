@@ -64,7 +64,8 @@ const CHECK = String.raw`
 // slow Google Fonts answer left the whole page blank. It is added as a print
 // stylesheet, which no browser waits for, and switched on once it has arrived;
 // until then the text shows in the system font.
-exports.onRenderBody = ({ setHeadComponents }) => {
+exports.onRenderBody = ({ setHeadComponents, setPostBodyComponents }) => {
+  setPostBodyComponents([<script key="analytics" src="/analytics.js" defer />])
   setHeadComponents([
     <script
       key="inter"

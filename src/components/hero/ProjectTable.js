@@ -54,6 +54,8 @@ const CardBody = ({ i, onOpenProject }) => {
           type="button"
           className="table-btn is-dark"
           onClick={() => scrollTo("#contact")}
+          data-track="contact_click"
+          data-track-label="hello card"
         >
           {t("Get in Touch")}
         </button>
@@ -352,6 +354,7 @@ const ProjectTable = ({ children, onOpenProject }) => {
       hop(p, 10)
       setNote(null)
       setCard(i)
+      window.siteTrack?.("toy_open", { project: projectOf(i)?.title || "Fadhil" })
       if (i === 0) {
         spark("table-flash", p.x + table.k * 70, p.y - table.k * 110)
         tone(1900, 0.05, 0.1, "square")
@@ -699,6 +702,8 @@ const ProjectTable = ({ children, onOpenProject }) => {
                   type="button"
                   className="table-btn is-dark"
                   onClick={() => scrollTo("#contact")}
+                  data-track="contact_click"
+                  data-track-label="three pairs"
                 >
                   {t("Get in Touch")}
                 </button>

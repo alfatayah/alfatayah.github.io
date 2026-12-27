@@ -57,6 +57,7 @@ const Work = forwardRef((_, ref) => {
   const opener = useRef(null)
 
   const open = project => {
+    window.siteTrack?.("project_open", { project: project.title })
     opener.current = document.activeElement
     setSelectedProject(project)
   }
@@ -157,7 +158,12 @@ const Work = forwardRef((_, ref) => {
 
           <div className="work-cta">
             <p>{t("Have a project or a role in mind?")}</p>
-            <button type="button" onClick={() => scrollTo("#contact")}>
+            <button
+              type="button"
+              onClick={() => scrollTo("#contact")}
+              data-track="contact_click"
+              data-track-label="work"
+            >
               {t("Get in Touch")}
             </button>
           </div>
